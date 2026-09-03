@@ -44,6 +44,9 @@ erase the original; GitHub keeps it in the description's edit history.
   fixes rather than amending and force-pushing; a stale commit message waits for the squash. Squash
   the branch only when asked, as the last step before merging: that one force-push uses
   `--force-with-lease`, and the squash message describes the end state.
+- The exception to both rules above is a review fix to code this branch added: commit it with
+  `git commit --fixup <sha>`, naming the last commit that touched those lines. `/ship-it` folds it
+  into that commit, so never merge a branch that still holds a `fixup!` commit.
 - Consider using the `/doc-review` slash command after writing or updating a significant amount of
   documentation
 
@@ -116,12 +119,13 @@ pull requests are fine.
 
 ## Review Scaffolding
 
-Planning and review documents — `PLANS.md`, `*_plan.md`, `*-DOC-REVIEW.md` and the like — are
-scaffolding for work in progress, not part of the change they describe.
+Planning and review documents — `PLANS.md`, `*_plan.md`, `*-DOC-REVIEW.md`, the `*local-review*.md`
+files `/local-review` writes and the like — are scaffolding for work in progress, not part of the
+change they describe.
 
 - **Leave them untracked unless asked.** Don't `git add` one on your own. Once one has been tracked
   deliberately it stays until just before merge: don't flag it as a loose end, or offer to remove
-  it, on every subsequent pass.
+  it, on every subsequent pass. Don't add one to `.gitignore` either.
 - **Don't run `/doc-review` over them.** That command is for durable documentation; scaffolding is
   transient and gets rewritten every pass.
 

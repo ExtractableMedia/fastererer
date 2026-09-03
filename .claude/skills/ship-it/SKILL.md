@@ -764,6 +764,11 @@ opposite of what the review says, so the reviews are settled first.
    branch each file names in its header or title, or a plan's in its file name, and ask about any
    that names another branch or none.
 
+1. **Reconcile each `*local-review*.md`** that still shows a ❓ by running
+   `/local-review --reconcile <file>` with the `Skill` tool, so that a finding fixed since the
+   review is not reported as open. It marks findings only as fixed or refuted; any other ruling is
+   still the user's.
+
 1. **Look for open findings** in each review file. The comment records how a review ended, not a
    snapshot of one in progress:
 
