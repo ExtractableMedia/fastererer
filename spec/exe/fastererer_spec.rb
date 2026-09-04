@@ -121,6 +121,12 @@ describe 'Fastererer CLI' do
                                     'code' => include('value' => 'shuffle_first_vs_sample'))
     end
 
+    it 'emits a workflow command naming the configuration key with -f github' do
+      stdout, = Open3.capture3(fasterer_bin, '-f', 'github')
+
+      expect(stdout).to start_with('::warning file=user.rb,line=1::shuffle_first_vs_sample: ')
+    end
+
     it 'reports an unknown format on stderr and exits non-zero', :aggregate_failures do
       stdout, stderr, status = Open3.capture3(fasterer_bin, '--format', 'bogus')
       expect(stdout).to be_empty
@@ -154,7 +160,7 @@ describe 'Fastererer CLI' do
       create_file('.fastererer.yml', 'new_speedups: disable')
     end
 
-    %w[text json rdjsonl].each do |format|
+    Fastererer::Formatters::FORMATS.each_key do |format|
       it "reports every file as #{format}", :aggregate_failures do
         stdout, stderr = capture_utf8('-f', format)
         expect(stderr).to include('euc_tw.rb - ', 'café.rb - ', 'éé: no such local variable')
