@@ -354,6 +354,175 @@ describe Fastererer::CLI do
       end
     end
 
+    context 'with the init subcommand' do
+      let(:argv) { ['init'] }
+
+      it 'writes the starter config' do
+        described_class.execute(out: StringIO.new, err: StringIO.new)
+        expect(File).to exist(config_name)
+      end
+    end
+
+    context 'with the init subcommand over an existing config' do
+      let(:argv) { ['init'] }
+      let(:err) { StringIO.new }
+
+      before { create_file(config_name, 'speedups:') }
+
+      it 'refuses and exits with the usage status', :aggregate_failures do
+        expect do
+          described_class.execute(out: StringIO.new, err:)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        expect(err.string).to include('already exists')
+      end
+    end
+
+    context 'with the init subcommand and --force' do
+      let(:argv) { %w[init --force] }
+
+      before { create_file(config_name, 'speedups:') }
+
+      it 'overwrites without aborting', :aggregate_failures do
+        expect do
+          described_class.execute(out: StringIO.new, err: StringIO.new)
+        end.not_to raise_error
+        expect(File.read(config_name)).to include("\nnew_speedups: enable\n")
+      end
+    end
+
+    context 'with the init subcommand and a file that cannot be written' do
+      let(:argv) { %w[init --force] }
+      let(:err) { StringIO.new }
+
+      before do
+        Dir.mkdir("a\eb")
+        Dir.mkdir("a\eb/#{config_name}")
+      end
+
+      it 'prints one escaped line and exits with the usage status', :aggregate_failures do
+        expect do
+          Dir.chdir("a\eb") { described_class.execute(out: StringIO.new, err:) }
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        expect(err.string).to match(%r{\ACannot write .+/a\\x1Bb/\.fastererer\.yml: .+\n\z})
+      end
+    end
+
+    context 'with an unknown flag after init' do
+      let(:argv) { %w[init --nope] }
+      let(:err) { StringIO.new }
+
+      it 'names the flag and exits with the usage status', :aggregate_failures do
+        expect do
+          described_class.execute(out: StringIO.new, err:)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        expect(err.string).to eq("invalid option: --nope\n")
+      end
+    end
+
+    context 'with a path after init' do
+      let(:argv) { %w[init --force some/dir] }
+      let(:err) { StringIO.new }
+
+      it 'writes nothing and exits with the usage status', :aggregate_failures do
+        expect do
+          described_class.execute(out: StringIO.new, err:)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        expect(err.string).to eq("'init' takes no path, but was given some/dir\n")
+        expect(File).not_to exist(config_name)
+      end
+    end
+
+    context 'with arguments after init in different encodings' do
+      let(:argv) { ['init', "a\xFF", 'é'] }
+      let(:err) { StringIO.new }
+
+      it 'names them all and exits with the usage status', :aggregate_failures do
+        expect do
+          described_class.execute(out: StringIO.new, err:)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        expect(err.string).to eq("'init' takes no path, but was given a\uFFFD é\n")
+      end
+    end
+
+    context 'with init somewhere other than first' do
+      let(:argv) { %w[--no-color init] }
+      let(:err) { StringIO.new }
+
+      it 'says where it belongs and points at the escape hatch', :aggregate_failures do
+        expect do
+          described_class.execute(out: StringIO.new, err:)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        expect(err.string).to include('must be the first argument').and include('./init')
+      end
+    end
+
+    context 'with --help after init' do
+      let(:argv) { %w[init --help] }
+      let(:out) { StringIO.new }
+
+      it 'prints the init usage rather than the scan usage', :aggregate_failures do
+        expect do
+          described_class.execute(out:, err: StringIO.new)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(0) }
+        expect(out.string).to include('Usage: fastererer init [--force]')
+      end
+    end
+
+    context 'with a path literally named init' do
+      let(:argv) { ['./init'] }
+
+      before { create_file('init/user.rb', '[].shuffle.first') }
+
+      it 'scans it rather than installing a config', :aggregate_failures do
+        expect do
+          described_class.execute(out: StringIO.new, err: StringIO.new)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(1) }
+      end
+    end
+
+    context 'with --show-config' do
+      let(:argv) { ['--show-config'] }
+      let(:out) { StringIO.new }
+
+      it 'prints the effective configuration without scanning', :aggregate_failures do
+        described_class.execute(out:, err: StringIO.new)
+        expect(out.string).to include('Speedups').and include('Exclude paths')
+        expect(out.string).not_to include('inspected')
+      end
+    end
+
+    context 'with --show-config and a config that cannot be loaded' do
+      let(:argv) { ['--show-config'] }
+      let(:out) { StringIO.new }
+      let(:err) { StringIO.new }
+
+      before { create_file(config_name, 'speedups: [') }
+
+      it 'prints only one line, on stderr, and exits 2', :aggregate_failures do
+        expect do
+          described_class.execute(out:, err:)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        expect(out.string).to be_empty
+        expect(err.string).to match(/\ACannot load .+\.fastererer\.yml: .+\n\z/)
+      end
+    end
+
+    %w[--format=json app].each do |argument|
+      context "with --show-config and #{argument}" do
+        let(:argv) { ['--show-config', argument] }
+        let(:out) { StringIO.new }
+        let(:err) { StringIO.new }
+
+        it 'prints no report and exits with the usage status', :aggregate_failures do
+          expect do
+            described_class.execute(out:, err:)
+          end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+          expect(out.string).to be_empty
+          expect(err.string).to start_with('--show-config takes no path or --format')
+        end
+      end
+    end
+
     context 'with a new_speedups mode outside the known set' do
       # An unparsable file named directly is the one scan that never reads the config itself
       let(:argv) { ['user.rb'] }
@@ -376,6 +545,12 @@ describe Fastererer::CLI do
   end
 
   describe '.parse_options' do
+    it 'lists the init command in line with the options for --help' do
+      expect do
+        described_class.parse_options(['--help'])
+      end.to output(/^ {4}init {29}Write a starter/).to_stdout.and raise_error(SystemExit)
+    end
+
     it 'takes the first non-flag argument as the path' do
       expect(described_class.parse_options(['lib'])).to include(path: 'lib')
     end

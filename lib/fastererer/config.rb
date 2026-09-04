@@ -21,6 +21,10 @@ module Fastererer
       @pending_speedups ||= speedups_where { |value| value == PENDING }
     end
 
+    def held_back_speedups
+      new_speedups_mode == :warn ? pending_speedups : []
+    end
+
     def new_speedups_mode
       @new_speedups_mode ||= ConfigLoader::MODES.fetch(file[NEW_SPEEDUPS_KEY])
     end
@@ -43,6 +47,12 @@ module Fastererer
       @default_config ||= DefaultConfig.load
     end
 
+    def project_config
+      return {} if file_location.nil?
+
+      @project_config ||= ConfigLoader.load(file_location)
+    end
+
     private
 
     def speedups_where
@@ -58,12 +68,6 @@ module Fastererer
       Pathname(directory.b).enum_for(:ascend).map do |ancestor|
         Utf8.label(File.join(ancestor.to_s, FILE_NAME).force_encoding(directory.encoding))
       end
-    end
-
-    def project_config
-      return {} if file_location.nil?
-
-      ConfigLoader.load(file_location)
     end
 
     def merge_value(key, default_value, project_value)

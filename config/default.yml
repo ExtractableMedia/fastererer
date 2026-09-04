@@ -1,4 +1,5 @@
-# A project's .fastererer.yml overrides these values, except exclude_paths, which it adds to
+# A project's .fastererer.yml overrides these values, except exclude_paths, which it adds to. Run
+# `fastererer --show-config` to see the merged result.
 
 speedups:
   block_vs_symbol_to_proc: true

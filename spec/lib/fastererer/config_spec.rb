@@ -117,6 +117,22 @@ describe Fastererer::Config do
     end
   end
 
+  describe '#held_back_speedups' do
+    include_context 'isolated environment'
+    include_context 'with a shipped speedup held back'
+
+    it 'names the pending speedups when the mode is warn' do
+      expect(described_class.new.held_back_speedups).to contain_exactly(:gsub_vs_tr)
+    end
+
+    %w[enable disable].each do |mode|
+      it "is empty when the mode is #{mode}, because the project has decided" do
+        create_file(described_class::FILE_NAME, "new_speedups: #{mode}")
+        expect(described_class.new.held_back_speedups).to be_empty
+      end
+    end
+  end
+
   describe '#new_speedups_mode' do
     include_context 'isolated environment'
 
@@ -357,6 +373,20 @@ describe Fastererer::Config do
   describe '#default_config' do
     it 'is deep frozen, so a merged copy cannot mutate it' do
       expect(described_class.new.default_config[described_class::SPEEDUPS_KEY]).to be_frozen
+    end
+  end
+
+  describe '#project_config' do
+    include_context 'isolated environment'
+
+    it 'is empty with no project config file' do
+      expect(described_class.new.project_config).to eq({})
+    end
+
+    it 'reads the file once, since the report asks for it once per speedup' do
+      create_file(described_class::FILE_NAME, 'speedups:')
+      config = described_class.new
+      expect(config.project_config).to equal(config.project_config)
     end
   end
 
