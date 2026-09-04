@@ -14,6 +14,11 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 - [#44]: An experimental MCP server, started with `fastererer --mcp`, that lets a coding assistant
   inspect a file or directory and list the available speedups with structured results. It needs the
   `mcp` gem, version 1.x, which you add to your own `Gemfile`.
+- [#56]: A `github` value for `-f`/`--format`, emitting [GitHub Actions workflow commands] — one
+  `::warning file=<path>,line=<line>::<rule key>: <message>` per offense. The Actions runner renders
+  these as inline annotations on the pull request with no external tooling, making it a
+  zero-dependency alternative to the reviewdog integration. GitHub caps Actions annotations at 10
+  warnings per step, so the README recommends reviewdog for codebases with more findings than that.
 
 ### Fixed
 
@@ -295,6 +300,7 @@ First stable release of `fastererer` after the fork.
 - Update Ruby Parser to ~> 3.9
 - Support Ruby 2.3
 
+[GitHub Actions workflow commands]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands
 [Keep a Changelog]: https://keepachangelog.com
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
 [Unreleased]: https://github.com/ExtractableMedia/fastererer/compare/v2.0.0...HEAD
@@ -311,6 +317,7 @@ First stable release of `fastererer` after the fork.
 [#40]: https://github.com/ExtractableMedia/fastererer/issues/40
 [#42]: https://github.com/ExtractableMedia/fastererer/pull/42
 [#44]: https://github.com/ExtractableMedia/fastererer/issues/44
+[#56]: https://github.com/ExtractableMedia/fastererer/issues/56
 [#77]: https://github.com/ExtractableMedia/fastererer/issues/77
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
 [#90]: https://github.com/ExtractableMedia/fastererer/pull/90

@@ -182,7 +182,7 @@ describe Fastererer::CLI do
       end
     end
 
-    %w[text json rdjsonl].each do |format|
+    Fastererer::Formatters::FORMATS.each_key do |format|
       context "with a config that cannot be loaded and --format #{format}" do
         let(:argv) { ['--format', format] }
         let(:out) { StringIO.new }
@@ -606,6 +606,12 @@ describe Fastererer::CLI do
     it 'prints the usage banner and exits for --help' do
       expect { described_class.parse_options(['--help']) }
         .to output(/Usage: fastererer/).to_stdout.and raise_error(SystemExit)
+    end
+
+    it 'lists every format for --help' do
+      expect do
+        described_class.parse_options(['--help'])
+      end.to output(/format: text, json, rdjsonl, github/).to_stdout.and raise_error(SystemExit)
     end
   end
 end

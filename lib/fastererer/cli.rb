@@ -14,6 +14,9 @@ module Fastererer
   class CLI
     OFFENSES_FOUND_STATUS = 1
     USAGE_ERROR_STATUS = 2
+    FORMAT_HELP = "Output format: #{Formatters::FORMATS.keys.join(', ')} " \
+                  '(text is the default)'.freeze
+    private_constant :FORMAT_HELP
 
     def self.execute(argv: ARGV, out: $stdout, err: $stderr)
       argv = matchable_arguments(argv)
@@ -99,7 +102,7 @@ module Fastererer
     end
 
     def self.add_output_options(opts, options)
-      opts.on('-f', '--format FORMAT', 'Output format: text (default), json, rdjsonl') do |format|
+      opts.on('-f', '--format FORMAT', FORMAT_HELP) do |format|
         options[:format] = format
       end
       opts.on('--no-color', 'Disable ANSI color in output') { options[:no_color] = true }
