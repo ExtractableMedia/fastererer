@@ -49,6 +49,13 @@ bundle exec fastererer app/models
 bundle exec fastererer app/models/post.rb
 ```
 
+Write a starter configuration file, or ask what configuration is in effect:
+
+```shell
+bundle exec fastererer init
+bundle exec fastererer --show-config
+```
+
 Fastererer exits with status `1` when offenses are found and `2` when it cannot scan, such as when
 the path it was given does not exist, making it suitable for CI. See [Exit codes](#exit-codes).
 
@@ -171,6 +178,54 @@ every Ruby file in it, fastererer says on the error stream that nothing was scan
 
 An entry can hold alternatives in braces, such as `{db,config}/*.rb`, up to 1000 combinations.
 
+### Seeing your effective configuration
+
+`--show-config` prints every speedup with its state and where that state came from, so you can
+answer "is this on, and why?" without merging two files by eye. It is also the authoritative list of
+speedup keys. It reports on the directory you run it from, so it takes no path or `--format`.
+
+```text
+$ bundle exec fastererer --show-config
+Defaults:       /path/to/gems/fastererer-1.2.0/config/default.yml
+Project config: /path/to/app/.fastererer.yml
+New speedups:   warn (default)
+
+Speedups
+  block_vs_symbol_to_proc             enabled      default
+  each_with_index_vs_while            disabled     project
+  some_new_speedup                    held back    default
+  ...
+
+Exclude paths
+  tmp/**/*.rb                         default
+  vendor/**/*.rb                      default
+  node_modules/**/*.rb                default
+  db/schema.rb                        project
+```
+
+`held back` is deliberately distinct from `disabled`: a speedup that is off because you switched it
+off and one that is off because it is new are different situations with different fixes.
+
+### Writing a starter configuration
+
+`fastererer init` writes a `.fastererer.yml` with every setting commented out except
+`new_speedups: enable`. Until you edit it, the file changes one thing: new speedups are active as
+soon as you upgrade, instead of being held back as described under
+[When a new speedup ships](#when-a-new-speedup-ships). It refuses to overwrite an existing file,
+exiting `2`, unless you pass `--force`. When the existing file is a symlink, `--force` replaces the
+link and leaves the file it points to alone.
+
+Fastererer uses only the nearest `.fastererer.yml`, so running `init` below a directory that already
+has one means runs from there no longer use the settings above it. `init` names the file it takes
+over from when that happens.
+
+```shell
+bundle exec fastererer init
+```
+
+If you have a file or directory genuinely named `init`, write `./init` to scan it. `init` must be
+the first argument.
+
 ### When a new speedup ships
 
 A release may add new speedups. Turning one on for everyone the moment it ships would change what
@@ -224,9 +279,9 @@ step:
 
 | Status | Meaning |
 | ------ | ------- |
-| `0` | The scan completed and no offenses were found |
+| `0` | The scan completed and no offenses were found, or `init` or `--show-config` succeeded |
 | `1` | The scan completed and offenses were found |
-| `2` | Usage error — an unknown flag or format, a path that does not exist or a `.fastererer.yml` that cannot be loaded, so nothing was scanned |
+| `2` | Usage error — an unknown flag or format, an argument the command does not take, a path that does not exist or a `.fastererer.yml` that cannot be loaded or written, including one that `init` will not overwrite. Nothing was scanned. |
 
 Status `2` is kept distinct from `1` so a wrapper script can tell "the tool ran and found problems"
 from "you invoked me wrong". A renamed directory, a mistyped flag, an unknown `--format` value or a

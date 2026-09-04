@@ -51,6 +51,25 @@ describe 'Fastererer CLI' do
     end
   end
 
+  describe 'init subcommand' do
+    it 'writes the starter config through the real argument vector' do
+      `#{fasterer_bin} init`
+      expect(File).to exist(Fastererer::Config::FILE_NAME)
+    end
+
+    it 'writes it as UTF-8 in an ASCII locale with an internal encoding set' do
+      capture_utf8('init', locale: 'C', ruby_options: '-U')
+      starter_config = File.read(Fastererer::Config::FILE_NAME, encoding: 'UTF-8')
+      expect(starter_config).to eq(Fastererer::Installer::STUB)
+    end
+
+    it 'prints no notice about the file it replaces in an ASCII locale' do
+      create_file("café/#{Fastererer::Config::FILE_NAME}")
+      _, stderr = Dir.chdir('café') { capture_utf8('init', '--force', locale: 'C') }
+      expect(stderr).to be_empty
+    end
+  end
+
   describe 'stream routing' do
     before { create_file('bad.rb', '[]*/sa*()') }
 
