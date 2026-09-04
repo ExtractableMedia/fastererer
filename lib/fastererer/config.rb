@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require 'yaml'
 require 'pathname'
 require_relative 'utf8'
 
-module Fastererer
-  class ConfigError < StandardError; end
+require_relative 'config_loader'
+require_relative 'default_config'
 
+module Fastererer
   class Config
     FILE_NAME         = '.fastererer.yml'
-    SPEEDUPS_KEY      = 'speedups'
-    EXCLUDE_PATHS_KEY = 'exclude_paths'
+    SPEEDUPS_KEY      = ConfigLoader::SPEEDUPS_KEY
+    EXCLUDE_PATHS_KEY = ConfigLoader::EXCLUDE_PATHS_KEY
 
     def ignored_speedups
       @ignored_speedups ||=
@@ -23,17 +23,17 @@ module Fastererer
     end
 
     def file
-      return @file if defined?(@file)
-
-      @file = load_file
+      @file ||= default_config.merge(project_config) do |key, default_value, project_value|
+        merge_value(key, default_value, project_value)
+      end
     end
 
     def file_location
       @file_location ||= candidate_locations(Dir.pwd).find { |file| File.exist?(file) }
     end
 
-    def nil_file
-      { SPEEDUPS_KEY => {}, EXCLUDE_PATHS_KEY => [] }
+    def default_config
+      @default_config ||= DefaultConfig.load
     end
 
     private
@@ -45,41 +45,18 @@ module Fastererer
       end
     end
 
-    def load_file
-      return nil_file if file_location.nil?
+    def project_config
+      return {} if file_location.nil?
 
-      # YAML.load_file returns false if the content is blank, so coerce to nil_file.
-      loaded = read_yaml || nil_file
-      raise_load_error('the top level must be a mapping') unless loaded.is_a?(Hash)
-
-      loaded.merge!(nil_file) { |_k, v1, v2| v1 || v2 }
+      ConfigLoader.load(file_location)
     end
 
-    # Psych can leak a LoadError from a tag and, with an older libyaml, a SystemStackError
-    def read_yaml
-      YAML.load_file(file_location)
-    rescue StandardError, ScriptError, SystemStackError => e
-      raise_load_error(problem_in(e))
-    end
-
-    def raise_load_error(problem)
-      # Converted because joining text in two encodings can raise
-      raise ConfigError, "Cannot load #{Utf8.convert(file_location)}: #{Utf8.convert(problem)}"
-    end
-
-    # The file name is left out of each problem because the error already starts with it
-    def problem_in(error)
-      case error
-      when SystemCallError then SystemCallError.new(error.errno).message
-      when Psych::SyntaxError then syntax_problem_in(error)
-      when Psych::BadAlias then 'aliases are not supported'
-      else error.message
+    def merge_value(key, default_value, project_value)
+      case key
+      when SPEEDUPS_KEY      then default_value.merge(project_value)
+      when EXCLUDE_PATHS_KEY then default_value | project_value
+      else project_value
       end
-    end
-
-    def syntax_problem_in(error)
-      description = [error.problem, error.context].compact.join(' ')
-      "#{description} at line #{error.line} column #{error.column}"
     end
   end
 end
