@@ -9,14 +9,38 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ## [Unreleased]
 
+### Added
+
+- [#35]: Fastererer now ships its own defaults, so it does useful work with no configuration at
+  all: every speedup is enabled and `tmp/**/*.rb`, `vendor/**/*.rb` and `node_modules/**/*.rb` are
+  skipped. `.fastererer.yml` now holds only your overrides — you no longer restate the whole list
+  of speedups in order to change one of them.
+- [#35]: A `new_speedups` setting, one of `enable`, `warn` or `disable`, governing speedups added
+  in future releases. A newly added speedup is held back by default: it is named once on stderr
+  and reports no offenses, so upgrading fastererer cannot turn a green build red on its own.
+  `pending` is accepted as a synonym for `warn`.
+
 ### Changed
 
+- [#35]: `.fastererer.yml` now layers over the shipped defaults instead of standing alone. Keys you
+  do not set keep their default value, so an existing config keeps working unchanged; a speedup set
+  to `false` still disables it, and a key present with no value now inherits the default rather
+  than being treated as enabled.
+- [#35]: `exclude_paths` in a project config is *added to* the shipped defaults rather than
+  replacing them, so adding one exclude does not silently start scanning `vendor/`. This differs
+  from RuboCop's `AllCops/Exclude`, which replaces the shipped list.
+- [#35]: A `.fastererer.yml` setting that holds the wrong type, such as a list under `speedups`, is
+  now reported in one line before anything is scanned, in the same way as a file that cannot be
+  loaded (see [#128]).
 - [#124]: A run now searches the directory tree once instead of twice, and the reported file count
   always matches the files scanned. `FileTraverser#scannable_files` keeps its first result, so
   create a new `FileTraverser` to pick up files added later.
 
 ### Fixed
 
+- [#35]: A file named directly on the command line is now scanned even when `exclude_paths`
+  matches it. `fastererer vendor/foo.rb` previously reported `0 files inspected, 0 offenses
+  detected` and exited `0`, so an excluded path was indistinguishable from a clean scan.
 - [#94]: File names, parse errors and configuration errors holding a CI log marker (`##[`, `##vso[`,
   `##teamcity[` or a leading `::`) are now escaped in text output and diagnostics, because CI
   runners give such text a meaning of its own. `--format json` and `--format rdjsonl` write the
@@ -248,6 +272,7 @@ First stable release of `fastererer` after the fork.
 [#9]: https://github.com/ExtractableMedia/fastererer/pull/9
 [#15]: https://github.com/ExtractableMedia/fastererer/pull/15
 [#28]: https://github.com/ExtractableMedia/fastererer/issues/28
+[#35]: https://github.com/ExtractableMedia/fastererer/issues/35
 [#40]: https://github.com/ExtractableMedia/fastererer/issues/40
 [#42]: https://github.com/ExtractableMedia/fastererer/pull/42
 [#77]: https://github.com/ExtractableMedia/fastererer/issues/77
