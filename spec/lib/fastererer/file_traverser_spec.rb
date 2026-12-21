@@ -78,6 +78,27 @@ describe Fastererer::FileTraverser do
         expect(out.string).to include('1 file inspected, 1 offense detected')
       end
     end
+
+    context 'with one of two rules broken by the same call disabled in config' do
+      before do
+        create_file(Fastererer::FileTraverser::CONFIG_FILE_NAME,
+                    ['speedups:', '  block_vs_symbol_to_proc: false'])
+        create_file('user.rb', '[1, 2].reverse.each { |item| item.save }')
+        file_traverser.traverse
+      end
+
+      it 'renders the offense from the enabled rule' do
+        expect(out.string).to include('user.rb:1: W: Performance/ReverseEachVsReverseEach')
+      end
+
+      it 'omits the offense from the disabled rule' do
+        expect(out.string).not_to include('Performance/BlockVsSymbolToProc')
+      end
+
+      it 'counts only the offense it reports' do
+        expect(out.string).to include('1 file inspected, 1 offense detected')
+      end
+    end
   end
 
   describe 'config_file' do
