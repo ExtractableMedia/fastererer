@@ -61,7 +61,7 @@ module Fastererer
     private
 
     def collect(scanner)
-      @offenses.push(scanner.offense) if scanner.offense_detected?
+      scanner.offenses.each { |offense| @offenses.push(offense) }
     end
   end
 

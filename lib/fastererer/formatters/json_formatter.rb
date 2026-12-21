@@ -32,7 +32,7 @@ module Fastererer
       end
 
       def offenses(report)
-        report.findings.sort_by { |finding| [finding.path, finding.line] }.map do |finding|
+        sorted_findings(report).map do |finding|
           {
             'path' => finding.path,
             'line' => finding.line,
@@ -42,6 +42,10 @@ module Fastererer
             'url' => finding.url
           }
         end
+      end
+
+      def sorted_findings(report)
+        report.findings.sort_by { |finding| [finding.path, finding.line, finding.rule_key] }
       end
     end
   end

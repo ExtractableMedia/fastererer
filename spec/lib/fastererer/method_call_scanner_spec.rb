@@ -14,9 +14,17 @@ describe Fastererer::MethodCallScanner do
   context 'when the receiver is a method call named like a chained method' do
     let(:call_element) { parse_first_statement('arr.shuffle.first') }
 
-    it 'flags shuffle.first as an offense', :aggregate_failures do
-      expect(scanner).to be_offense_detected
-      expect(scanner.offense.name).to eq(:shuffle_first_vs_sample)
+    it 'flags shuffle.first as an offense' do
+      expect(scanner.offenses.map(&:name)).to contain_exactly(:shuffle_first_vs_sample)
+    end
+  end
+
+  context 'when the call breaks its own rule and the symbol-to-proc rule' do
+    let(:call_element) { parse_first_statement('arr.reverse.each { |item| item.save }') }
+
+    it 'collects both offenses' do
+      rule_names = scanner.offenses.map(&:name)
+      expect(rule_names).to contain_exactly(:reverse_each_vs_reverse_each, :block_vs_symbol_to_proc)
     end
   end
 
@@ -33,7 +41,7 @@ describe Fastererer::MethodCallScanner do
         let(:call_element) { second_statement("#{assignment}\n#{call}") }
 
         it 'does not flag a false offense' do
-          expect(scanner).not_to be_offense_detected
+          expect(scanner.offenses).to be_empty
         end
       end
     end
@@ -45,7 +53,7 @@ describe Fastererer::MethodCallScanner do
         let(:call_element) { parse_first_statement(call) }
 
         it 'does not flag a false offense' do
-          expect(scanner).not_to be_offense_detected
+          expect(scanner.offenses).to be_empty
         end
       end
     end

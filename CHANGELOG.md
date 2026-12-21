@@ -9,6 +9,17 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ## [Unreleased]
 
+### Fixed
+
+- [#123]: A call that breaks two rules now reports both. `array.reverse.each { |item| item.save }`
+  reported only `block_vs_symbol_to_proc`, which hid `reverse_each_vs_reverse_each`, and turning
+  `block_vs_symbol_to_proc` off in `.fastererer.yml` left the call reporting nothing. Any other rule
+  broken by the same call, such as `keys_each_vs_each_key` or `sort_vs_sort_by`, was lost in the
+  same way. Runs may report more offenses than before. Code that passed can now fail only where
+  `block_vs_symbol_to_proc` is turned off.
+- [#123]: `--format json` now lists offenses on the same line in rule key order. Their order could
+  change between runs when unrelated lines changed.
+
 ## [1.1.0] - 2026-09-04
 
 ### Added
@@ -208,3 +219,4 @@ First stable release of `fastererer` after the fork.
 [#42]: https://github.com/ExtractableMedia/fastererer/pull/42
 [#77]: https://github.com/ExtractableMedia/fastererer/issues/77
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
+[#123]: https://github.com/ExtractableMedia/fastererer/issues/123
