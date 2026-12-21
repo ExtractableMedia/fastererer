@@ -20,7 +20,7 @@ describe Fastererer::Analyzer do
     select_first_vs_detect: [15],
     select_last_vs_reverse_detect: [17],
     include_vs_cover_on_range: [19],
-    block_vs_symbol_to_proc: [1, 3, 5, 7, 9, 13, 15, 17, 19]
+    block_vs_symbol_to_proc: [1, 3, 9, 13, 15, 17, 19]
   }.each do |rule_name, offending_lines|
     it "flags #{rule_name} on every line that breaks it" do
       expect(analyzer.errors[rule_name].map(&:line)).to match_array(offending_lines)

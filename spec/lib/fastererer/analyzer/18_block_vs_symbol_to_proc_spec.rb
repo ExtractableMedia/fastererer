@@ -29,4 +29,8 @@ describe Fastererer::Analyzer do
   it 'does not flag a block with a destructured trailing param' do
     expect(flagged_lines).not_to include(54) # |name, (routes, index)|
   end
+
+  it 'does not flag a block that receives two values' do
+    expect(flagged_lines & (56..67).to_a).to be_empty # each_with_index through Hash.new
+  end
 end
