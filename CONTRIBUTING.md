@@ -49,7 +49,8 @@ bundle exec exe/fastererer path/to/file.rb
 ## Code Style
 
 - Follow the [Ruby Style Guide][ruby-style-guide].
-- Run `bin/rubocop` before submitting — CI runs the default rake task on every PR.
+- Run `bin/rubocop` before submitting. CI runs RuboCop, the specs and super-linter once a pull
+  request is ready for review, and skips drafts.
 - New Ruby files should start with `# frozen_string_literal: true`.
 - Tests use RSpec — see existing specs in `spec/` for examples and conventions.
 
