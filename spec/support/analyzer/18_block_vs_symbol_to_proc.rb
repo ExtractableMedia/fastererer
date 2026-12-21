@@ -65,3 +65,10 @@ numbers.reduce { |number| number.to_s }
 numbers.chunk_while { |number| number.to_s }
 numbers.slice_when { |number| number.to_s }
 Hash.new { |hash| hash.size }
+
+route_sets.each { |route,| route.to_s }
+route_sets.each { |route, *| route.to_s }
+route_sets.each { |route, index: 0| route.to_s }
+route_sets.each { |route, **options| route.to_s }
+
+route_sets.each { |route = 1, index| route.to_s }

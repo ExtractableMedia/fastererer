@@ -43,6 +43,13 @@ module Fastererer
       @block_argument_names ||= positional_block_parameter_names
     end
 
+    # A trailing comma counts: |a,| destructures an array just as |a, *| does
+    def extra_block_parameters?
+      return false unless block_parameters
+
+      [block_parameters.rest, *block_parameters.keywords, block_parameters.keyword_rest].any?
+    end
+
     def block?
       !block_node.nil?
     end
@@ -79,15 +86,17 @@ module Fastererer
       body.body if body.is_a?(Prism::StatementsNode)
     end
 
-    # Only single positional params convert to &:sym, so a splat or keyword param must not count
-    # toward the single-name check
-    def positional_block_parameter_names
-      return [] unless block_node.is_a?(Prism::BlockNode)
+    def block_parameters
+      return unless block_node.is_a?(Prism::BlockNode)
 
       params = block_node.parameters
-      return [] unless params.is_a?(Prism::BlockParametersNode) && params.parameters
+      params.parameters if params.is_a?(Prism::BlockParametersNode)
+    end
 
-      positional = params.parameters.requireds + params.parameters.optionals
+    def positional_block_parameter_names
+      return [] unless block_parameters
+
+      positional = block_parameters.requireds + block_parameters.optionals + block_parameters.posts
       positional.map { |param| param.is_a?(Prism::MultiTargetNode) ? nil : param.name }
     end
   end
@@ -99,6 +108,7 @@ module Fastererer
     def arguments = []
     def block_body = nil
     def block_argument_names = []
+    def extra_block_parameters? = false
     def block? = true
     def lambda_literal? = true
   end
