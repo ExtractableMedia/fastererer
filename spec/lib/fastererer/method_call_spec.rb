@@ -474,12 +474,42 @@ describe Fastererer::MethodCall do
       expect(build_method_call('arr.map { |x = 1| x.foo }').block_argument_names).to eq([:x])
     end
 
+    it 'includes a required param after an optional one' do
+      method_call = build_method_call('arr.map { |x = 1, y| x.foo }')
+      expect(method_call.block_argument_names).to eq(%i[x y])
+    end
+
     it 'excludes a splat param so the count is not one' do
       expect(build_method_call('arr.map { |*x| x.foo }').block_argument_names).to eq([])
     end
 
     it 'includes only positional params, excluding keywords' do
       expect(build_method_call('arr.each { |a, b:| a }').block_argument_names).to eq([:a])
+    end
+  end
+
+  describe '#extra_block_parameters?' do
+    ['|a,|', '|a, *|', '|a, *rest|', '|a, b:|', '|a, b: 1|', '|a, **options|'].each do |parameters|
+      it "is true for #{parameters}" do
+        expect(build_method_call("arr.each { #{parameters} a }")).to be_extra_block_parameters
+      end
+    end
+
+    ['', '|a|', '|a, b|', '|a = 1|', '|a, &block|', '|a; local|'].each do |parameters|
+      it "is false for #{parameters.empty? ? 'no parameters' : parameters}" do
+        expect(build_method_call("arr.each { #{parameters} a }")).not_to be_extra_block_parameters
+      end
+    end
+
+    %w[_1 it].each do |implicit_parameter|
+      it "is false for the implicit parameter #{implicit_parameter}" do
+        method_call = build_method_call("arr.each { #{implicit_parameter}.foo }")
+        expect(method_call).not_to be_extra_block_parameters
+      end
+    end
+
+    it 'is false without a block' do
+      expect(build_method_call('arr.each(&:foo)')).not_to be_extra_block_parameters
     end
   end
 
@@ -527,6 +557,7 @@ describe Fastererer::MethodCall do
       expect(method_call.arguments).to be_empty
       expect(method_call.block_body).to be_nil
       expect(method_call.block_argument_names).to be_empty
+      expect(method_call).not_to be_extra_block_parameters
     end
   end
 

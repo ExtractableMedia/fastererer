@@ -23,6 +23,10 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
   always yield two values, such as `each_with_index`, `inject`, `max`, `min` and `sort`. Following
   the advice there usually raised `ArgumentError`, because `&:name` passes the second value to the
   method as an argument.
+- [#127]: `block_vs_symbol_to_proc` no longer flags a block with a trailing comma, splat or keyword
+  parameter, such as `{ |first,| first.to_s }`, or with a required parameter after an optional one.
+  Following the advice there could silently change the result, because `&:to_s` always acts on the
+  whole value.
 
 ## [1.1.0] - 2026-09-04
 
@@ -225,3 +229,4 @@ First stable release of `fastererer` after the fork.
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
 [#123]: https://github.com/ExtractableMedia/fastererer/issues/123
 [#125]: https://github.com/ExtractableMedia/fastererer/issues/125
+[#127]: https://github.com/ExtractableMedia/fastererer/pull/127

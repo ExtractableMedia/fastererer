@@ -33,4 +33,12 @@ describe Fastererer::Analyzer do
   it 'does not flag a block that receives two values' do
     expect(flagged_lines & (56..67).to_a).to be_empty # each_with_index through Hash.new
   end
+
+  it 'does not flag a block with a trailing comma, splat or keyword param' do
+    expect(flagged_lines & (69..72).to_a).to be_empty # |route,| through |route, **options|
+  end
+
+  it 'does not flag a block with a required param after an optional one' do
+    expect(flagged_lines).not_to include(74) # |route = 1, index|
+  end
 end

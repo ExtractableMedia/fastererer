@@ -29,6 +29,7 @@ module Fastererer
         single_call_body? &&
         method_call.arguments.none? &&
         !method_call.lambda_literal? &&
+        !method_call.extra_block_parameters? &&
         !two_value_block?
     end
 
