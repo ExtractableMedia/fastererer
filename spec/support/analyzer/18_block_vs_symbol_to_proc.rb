@@ -52,3 +52,16 @@ numbers.map { |number| number&.to_s }
 
 route_sets.each { |(name, routes), index| finalize }
 route_sets.each { |name, (routes, index)| name.to_s }
+
+numbers.each_with_index { |number| number.to_s }
+numbers.map.with_index { |number| number.to_s }
+numbers.sort { |number| number.to_s }
+numbers.sort! { |number| number.to_s }
+numbers.min { |number| number.to_s }
+numbers.max { |number| number.to_s }
+numbers.minmax { |number| number.to_s }
+numbers.inject { |number| number.to_s }
+numbers.reduce { |number| number.to_s }
+numbers.chunk_while { |number| number.to_s }
+numbers.slice_when { |number| number.to_s }
+Hash.new { |hash| hash.size }

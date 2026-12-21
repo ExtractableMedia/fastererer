@@ -19,6 +19,10 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
   `block_vs_symbol_to_proc` is turned off.
 - [#123]: `--format json` now lists offenses on the same line in rule key order. Their order could
   change between runs when unrelated lines changed.
+- [#125]: `block_vs_symbol_to_proc` no longer flags blocks on `Hash.new` or on core methods that
+  always yield two values, such as `each_with_index`, `inject`, `max`, `min` and `sort`. Following
+  the advice there usually raised `ArgumentError`, because `&:name` passes the second value to the
+  method as an argument.
 
 ## [1.1.0] - 2026-09-04
 
@@ -220,3 +224,4 @@ First stable release of `fastererer` after the fork.
 [#77]: https://github.com/ExtractableMedia/fastererer/issues/77
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
 [#123]: https://github.com/ExtractableMedia/fastererer/issues/123
+[#125]: https://github.com/ExtractableMedia/fastererer/issues/125

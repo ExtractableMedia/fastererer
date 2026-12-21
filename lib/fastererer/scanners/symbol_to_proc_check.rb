@@ -7,6 +7,12 @@ module Fastererer
   # Includer must respond to #method_call (returning a MethodCall) and #add_offense(symbol)
   # (the latter via the Offensive mixin).
   module SymbolToProcCheck
+    # &:name passes the second yielded value as an argument, where a one-parameter block drops it
+    TWO_VALUE_METHODS = %i[
+      chunk_while each_with_index inject max min minmax reduce slice_when sort sort! with_index
+    ].freeze
+    private_constant :TWO_VALUE_METHODS
+
     private
 
     def check_symbol_to_proc
@@ -22,7 +28,13 @@ module Fastererer
       single_block_argument_name &&
         single_call_body? &&
         method_call.arguments.none? &&
-        !method_call.lambda_literal?
+        !method_call.lambda_literal? &&
+        !two_value_block?
+    end
+
+    # Hash.new yields the hash and the missing key
+    def two_value_block?
+      TWO_VALUE_METHODS.include?(method_call.method_name) || method_call.hash?
     end
 
     # A destructured param has no name, so |(a, b), c| must not read as a single-name block
