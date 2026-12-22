@@ -107,10 +107,16 @@ module Fastererer
 
     def find_files
       return [] if path_missing?
-      return [@path.to_s] unless @path.directory?
+      return [named_file] unless @path.directory?
 
       # base: takes the directory literally; interpolating it would read [ ] { } * ? as pattern
       Dir.glob('**/*.rb', base: @path.to_s).map { |relative_path| clean_path(relative_path) }
+    end
+
+    # Keeps "..", because dropping it after a symlink would name another file
+    def named_file
+      path = @path.to_s
+      Pathname(path.b).cleanpath(true).to_s.force_encoding(path.encoding)
     end
 
     # Joined as bytes because cleanpath raises on a file name that is not valid UTF-8

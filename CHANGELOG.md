@@ -24,6 +24,8 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 - [#44]: A named pipe or device found while scanning a directory is now listed as a file that could
   not be processed. A run used to wait on it, possibly forever.
+- [#148]: A file named with a `./` or a doubled slash in its path, as in `fastererer ./user.rb`, is
+  now reported without it, the same path a directory scan gives it.
 
 ## [2.0.0] - 2026-12-22
 
@@ -329,3 +331,4 @@ First stable release of `fastererer` after the fork.
 [#128]: https://github.com/ExtractableMedia/fastererer/issues/128
 [#131]: https://github.com/ExtractableMedia/fastererer/pull/131
 [#133]: https://github.com/ExtractableMedia/fastererer/pull/133
+[#148]: https://github.com/ExtractableMedia/fastererer/pull/148
