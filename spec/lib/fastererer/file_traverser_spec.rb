@@ -17,10 +17,6 @@ describe Fastererer::FileTraverser do
     let(:formatter) { Fastererer::Formatters::TextFormatter.new(out: out, err: StringIO.new) }
     let(:file_traverser) { described_class.new('.', formatter: formatter) }
 
-    before { Fastererer::Painter.disable! }
-
-    after { Fastererer::Painter.enable! }
-
     context 'with an offense in a scanned file' do
       before do
         create_file('user.rb', ['x = 1', 'y = [1, 2].shuffle.first'])
@@ -478,10 +474,6 @@ describe Fastererer::FileTraverser do
     let(:err) { StringIO.new }
     let(:formatter) { Fastererer::Formatters::TextFormatter.new(out: out, err: err) }
     let(:file_traverser) { described_class.new('no_such_path', formatter: formatter) }
-
-    before { Fastererer::Painter.disable! }
-
-    after { Fastererer::Painter.enable! }
 
     it 'routes a missing-path message to stderr' do
       file_traverser.traverse

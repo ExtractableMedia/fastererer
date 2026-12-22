@@ -146,12 +146,7 @@ describe Fastererer::CLI do
       let(:argv) { ['--format=text'] }
       let(:out) { StringIO.new }
 
-      before do
-        Fastererer::Painter.disable!
-        create_file('user.rb', '[].shuffle.first')
-      end
-
-      after { Fastererer::Painter.enable! }
+      before { create_file('user.rb', '[].shuffle.first') }
 
       it 'renders the human-readable report', :aggregate_failures do
         expect { described_class.execute(out: out) }.to raise_error(SystemExit)

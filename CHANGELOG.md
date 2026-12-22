@@ -13,6 +13,9 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 - [#154]: `fastererer init --version` now prints the version and exits 0. It used to print "version
   unknown" and exit 1, the status that means offenses were found.
+- [#154]: Color is now decided separately for stdout and stderr. Redirecting only stderr, as in
+  `fastererer 2> errors.log`, used to put color codes in the file, and redirecting only stdout used
+  to remove the color from errors in the terminal.
 
 ## [2.1.0] - 2026-12-22
 
