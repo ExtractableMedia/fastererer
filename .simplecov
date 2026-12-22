@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # A run narrowed to some specs cannot reach the floors below, so they only apply to the whole suite
-narrowing_flags = %w[-e --example -t --tag]
-whole_suite = ARGV.none? { |arg| arg.start_with?('spec/') || narrowing_flags.include?(arg) }
+narrowing = %r{\A(-[eEt]|--example|--tag)|(\A|/)spec/}
+whole_suite = ARGV.none?(narrowing)
 
 SimpleCov.configure do
   skip '/spec/'
