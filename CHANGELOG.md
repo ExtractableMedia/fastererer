@@ -9,6 +9,12 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ## [Unreleased]
 
+### Changed
+
+- [#124]: A run now searches the directory tree once instead of twice, and the reported file count
+  always matches the files scanned. `FileTraverser#scannable_files` keeps its first result, so
+  create a new `FileTraverser` to pick up files added later.
+
 ### Fixed
 
 - [#123]: A call that breaks two rules now reports both. `array.reverse.each { |item| item.save }`
@@ -228,5 +234,6 @@ First stable release of `fastererer` after the fork.
 [#77]: https://github.com/ExtractableMedia/fastererer/issues/77
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
 [#123]: https://github.com/ExtractableMedia/fastererer/issues/123
+[#124]: https://github.com/ExtractableMedia/fastererer/issues/124
 [#125]: https://github.com/ExtractableMedia/fastererer/issues/125
 [#127]: https://github.com/ExtractableMedia/fastererer/pull/127

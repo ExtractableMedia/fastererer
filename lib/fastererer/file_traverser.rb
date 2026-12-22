@@ -44,7 +44,7 @@ module Fastererer
     end
 
     def scannable_files
-      all_files - ignored_files
+      @scannable_files ||= all_files - ignored_files
     end
 
     private
