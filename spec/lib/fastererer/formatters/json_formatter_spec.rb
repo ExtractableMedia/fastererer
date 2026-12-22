@@ -64,6 +64,17 @@ describe Fastererer::Formatters::JsonFormatter do
       end
     end
 
+    context 'with a bidirectional control in an offense path' do
+      let(:findings) { [finding(path: "a\u202Eb.rb", line: 2, description: 'Slow')] }
+
+      before { formatter.render(report(findings: findings, inspected: 1)) }
+
+      it 'escapes it without changing the parsed path', :aggregate_failures do
+        expect(out.string).to be_ascii_only
+        expect(document['offenses'].first['path']).to eq("a\u202Eb.rb")
+      end
+    end
+
     context 'with no offenses' do
       before { formatter.render(report(inspected: 3)) }
 
@@ -94,6 +105,53 @@ describe Fastererer::Formatters::JsonFormatter do
       it 'escapes control bytes instead of letting them reach the terminal', :aggregate_failures do
         expect(err.string).to include('no\\x1B[31mpe')
         expect(err.string).not_to include("\e")
+      end
+    end
+
+    context 'with the first and last character of each escaped range in a diagnostic path' do
+      let(:edges) { "\u{0 8 A 1F 7F 9F 61C 200E 200F 202A 202E 2066 2069}" }
+      let(:escaped_edges) do
+        '\\x00\\x08\\x0A\\x1F\\x7F\\u009F\\u061C\\u200E\\u200F\\u202A\\u202E\\u2066\\u2069'
+      end
+
+      before { formatter.render(report(missing: edges)) }
+
+      it 'escapes every one' do
+        expect(err.string).to eq("No such file or directory - #{escaped_edges}\n")
+      end
+    end
+
+    context 'with the neighbors of each escaped range in a diagnostic path' do
+      let(:neighbors) { "\t ~\u00A0\u061B\u200D\u2010\u2029\u202F\u2065\u206A" }
+
+      before { formatter.render(report(missing: neighbors)) }
+
+      it 'leaves them as they are' do
+        expect(err.string).to eq("No such file or directory - #{neighbors}\n")
+      end
+    end
+
+    context 'with a C1 control character in a diagnostic path' do
+      before { formatter.render(report(missing: "no\u009B31mpe\u0085")) }
+
+      it 'escapes it by code point' do
+        expect(err.string).to eq("No such file or directory - no\\u009B31mpe\\u0085\n")
+      end
+    end
+
+    context 'with bidirectional controls in a diagnostic path' do
+      before { formatter.render(report(missing: "a\u202Ebr.exe\u2066z")) }
+
+      it 'escapes them so the path cannot display as another name' do
+        expect(err.string).to eq("No such file or directory - a\\u202Ebr.exe\\u2066z\n")
+      end
+    end
+
+    context 'with a diagnostic path in another encoding' do
+      before { formatter.render(report(missing: 'café.rb'.encode(Encoding::ISO_8859_1))) }
+
+      it 'transcodes it to UTF-8' do
+        expect(err.string).to eq("No such file or directory - café.rb\n")
       end
     end
 
