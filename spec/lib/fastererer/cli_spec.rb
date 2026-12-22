@@ -167,9 +167,9 @@ describe Fastererer::CLI do
 
       it 'writes the real scan to the injected stream', :aggregate_failures do
         expect { described_class.execute(out: out) }.to raise_error(SystemExit)
-        expect(JSON.parse(out.string)['offenses'])
-          .to contain_exactly(hash_including('path' => 'user.rb', 'line' => 1,
-                                             'rule' => 'Performance/ShuffleFirstVsSample'))
+        shuffle_offense = hash_including('path' => 'user.rb', 'line' => 1,
+                                         'rule' => 'Performance/ShuffleFirstVsSample')
+        expect(JSON.parse(out.string)['offenses']).to contain_exactly(shuffle_offense)
       end
     end
 

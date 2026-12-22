@@ -93,8 +93,8 @@ describe Fastererer::Explanation do
       allow(Fastererer::RuleCatalog).to receive(:fetch)
         .and_return('description' => 'Sample.', 'url' => 'https://example.test/')
 
-      expect(described_class.new(:for_loop_vs_each).to_s)
-        .to eq('Performance/ForLoopVsEach: Sample. (https://example.test/)')
+      rendered = described_class.new(:for_loop_vs_each).to_s
+      expect(rendered).to eq('Performance/ForLoopVsEach: Sample. (https://example.test/)')
     end
   end
 end

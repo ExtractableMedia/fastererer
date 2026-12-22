@@ -52,6 +52,16 @@ for the commands used to run them, the coverage floors, and the conventions that
 
   A chain such as `.to ….and …` follows the same layout when all of it fits on the `end` line. Only
   a longer chain keeps its leading dots, with `.to …` and `.and …` each on their own line.
+- **Keep a value expectation on one line.** When `expect(...).to ...` doesn't fit, bind the long
+  value to a local on the line above, whether it is the subject or the matcher's argument, rather
+  than starting the next line with `.to`:
+
+  ```ruby
+  summary = described_class.new(:for_loop_vs_each).to_s
+  expect(summary).to eq('Performance/ForLoopVsEach: Sample. (https://example.test/)')
+  ```
+
+  Name the local for what it holds, never a placeholder such as `expected`.
 - When `RSpec/MultipleExpectations` fires on assertions that describe one behavior, tag the example
   `:aggregate_failures` rather than reshaping them. The cop counts an `expect` inside a
   `raise_error` block, so an exit status checked with the message printed alongside it needs the
