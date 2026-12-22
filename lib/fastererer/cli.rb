@@ -4,6 +4,7 @@ require 'optparse'
 require_relative 'file_traverser'
 require_relative 'formatters'
 require_relative 'painter'
+require_relative 'utf8'
 require_relative 'version'
 
 module Fastererer
@@ -12,10 +13,10 @@ module Fastererer
     USAGE_ERROR_STATUS = 2
 
     def self.execute(out: $stdout, err: $stderr)
-      options = parse_options(ARGV.dup)
+      options = parse_options(matchable_arguments)
       formatter = Formatters.fetch(options[:format] || 'text').new(out:, err:)
     rescue UnknownFormatError, OptionParser::ParseError => e
-      err.puts(e.message)
+      err.puts(Utf8.convert(e.message))
       exit USAGE_ERROR_STATUS
     else
       Painter.disable! if options[:no_color]
@@ -27,6 +28,11 @@ module Fastererer
     def self.exit_with_status_for(file_traverser)
       exit USAGE_ERROR_STATUS if file_traverser.path_missing?
       exit OFFENSES_FOUND_STATUS if file_traverser.offenses_found?
+    end
+
+    # OptionParser matches patterns against every argument, which raises on invalid bytes
+    def self.matchable_arguments
+      ARGV.map { |argument| argument.valid_encoding? ? argument : argument.b }
     end
 
     def self.parse_options(argv)

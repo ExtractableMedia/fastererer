@@ -50,6 +50,16 @@ describe Fastererer::CLI do
       end
     end
 
+    context 'with a path argument that is not valid UTF-8' do
+      let(:argv) { ["a\xFF.rb"] }
+
+      it 'reports the path as missing and exits 2', :aggregate_failures do
+        expect { described_class.execute }
+          .to output("No such file or directory - a\uFFFD.rb\n").to_stderr
+          .and raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+      end
+    end
+
     context 'with a path argument' do
       let(:argv) { ['nested'] }
 

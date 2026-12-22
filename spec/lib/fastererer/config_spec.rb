@@ -63,6 +63,26 @@ describe Fastererer::Config do
       end
     end
 
+    context 'with a working directory outside ASCII' do
+      include FileHelper
+
+      include_context 'isolated environment'
+
+      it 'returns a UTF-8 path when the directory is tagged as binary' do
+        create_file('café/.fastererer.yml')
+        directory = File.expand_path('café')
+        allow(Dir).to receive(:pwd).and_return(directory.b)
+        expect(described_class.new.file_location).to eq("#{directory}/.fastererer.yml")
+      end
+
+      it 'searches the ancestors of a directory that is not valid UTF-8' do
+        create_file('.fastererer.yml')
+        directory = Dir.pwd
+        allow(Dir).to receive(:pwd).and_return("#{directory}/a\xFFb")
+        expect(described_class.new.file_location).to eq("#{directory}/.fastererer.yml")
+      end
+    end
+
     it 'returns nil when there is no ancestor file' do
       Dir.mktmpdir do |dir|
         Dir.chdir(dir) { expect(described_class.new.file_location).to be_nil }

@@ -4,4 +4,7 @@
 $LOAD_PATH << File.expand_path('../lib', __dir__)
 require 'fastererer/cli'
 
+# Otherwise an internal encoding, as set by ruby -U, converts output to that of the locale
+[$stdout, $stderr].each { |stream| stream.set_encoding(Encoding::UTF_8) }
+
 Fastererer::CLI.execute

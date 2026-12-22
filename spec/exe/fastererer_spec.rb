@@ -136,13 +136,26 @@ describe 'Fastererer CLI' do
         _, stderr = capture_utf8('-f', format, 'café.rb', locale: 'C')
         expect(stderr).to include('café.rb - ', 'éé: no such local variable')
       end
+
+      it "reports every file with an internal encoding set as #{format}", :aggregate_failures do
+        stdout, stderr = capture_utf8('-f', format, locale: 'C', ruby_options: '-U')
+        expect(stderr).to include('euc_tw.rb - ', 'café.rb - ')
+        expect(stdout).to match(%r{pi(ñ|\\u00f1)ata/se(ñ|\\u00f1)or\.rb})
+      end
+    end
+
+    it 'reports an unknown flag that is not valid UTF-8', :aggregate_failures do
+      stdout, stderr = capture_utf8("--a\xFF")
+      expect(stdout).to be_empty
+      expect(stderr).to eq("invalid option: --a\uFFFD\n")
     end
   end
 
   private
 
-  def capture_utf8(*arguments, locale: nil)
-    environment = locale ? { 'LC_ALL' => locale } : {}
+  def capture_utf8(*arguments, locale: nil, ruby_options: nil)
+    environment = { 'LC_ALL' => locale, 'RUBYOPT' => ruby_options }.compact
+    environment['RUBYOPT'] &&= "#{ENV.fetch('RUBYOPT', nil)} #{ruby_options}"
     Open3.capture3(environment, fasterer_bin, *arguments).first(2).map do |output|
       output.force_encoding(Encoding::UTF_8)
     end
