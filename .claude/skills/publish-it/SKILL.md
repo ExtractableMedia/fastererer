@@ -393,15 +393,21 @@ trustworthy against a complete section.
      end
      text = joined.join("\n").strip
      abort "HALT: the [#{ver}] section is empty" if text.empty?
-     puts text.gsub(/\[#(\d+)\]/, "#\\1")
+     urls = lines.filter_map { |line| line.match(/\A\[([^\]#]+)\]: (\S+)\z/)&.captures }.to_h
+     linked = text.gsub(/\[([^\[\]]+)\](?:\[([^\[\]]+)\])?(?![(\[])/) do |link|
+       label, target = Regexp.last_match.captures
+       url = urls[target || label]
+       url ? "[#{label}](#{url})" : link
+     end
+     puts linked.gsub(/\[#(\d+)\]/, "#\\1")
    ' "${NEW_VERSION:?}" CHANGELOG.md > "$RUN_DIR/release-notes.md" || exit 1
    ```
 
    It takes everything between the version's heading and the next `##` heading. The changelog wraps
    its entries, and GitHub renders each line break in a pull request or release body, so each entry
-   is joined onto one line. `[#N]` becomes a bare `#N`, which GitHub links by itself, since the link
-   definitions stay behind in the file. Read the result: an entry holding an indented code block
-   needs its line breaks put back.
+   is joined onto one line. The link definitions stay behind in the file, so `[#N]` becomes a bare
+   `#N`, which GitHub links by itself, and any other reference link gets its URL inline. Read the
+   result: an entry holding an indented code block needs its line breaks put back.
 
    The script uses no dollar-digit token, because a skill's arguments are interpolated into this
    file before it runs and every such token would be replaced. Matching the heading with
