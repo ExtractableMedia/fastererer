@@ -194,6 +194,17 @@ describe Fastererer::CLI do
       end
     end
 
+    context 'with unprintable text in an unknown speedup' do
+      let(:err) { StringIO.new }
+
+      before { create_file(config_name, ['speedups:', '  "a\eb\nc": false']) }
+
+      it 'prints the name escaped on a single line', :aggregate_failures do
+        expect { described_class.execute(err: err) }.to raise_error(SystemExit)
+        expect(err.string).to end_with("unknown speedup 'a\\x1Bb\\x0Ac'\n")
+      end
+    end
+
     context 'with a speedup held back by the default warn mode' do
       let(:err) { StringIO.new }
       let(:out) { StringIO.new }
@@ -269,30 +280,6 @@ describe Fastererer::CLI do
       it 'reports no offense and does not exit', :aggregate_failures do
         expect { described_class.execute(out: out, err: StringIO.new) }.not_to raise_error
         expect(out.string).to include('1 file inspected, 0 offenses detected')
-      end
-    end
-
-    context 'with unprintable text in a held-back speedup' do
-      let(:err) { StringIO.new }
-
-      before { create_file(config_name, ['speedups:', '  "a\eb\nc": pending']) }
-
-      it 'prints the text escaped' do
-        described_class.execute(out: StringIO.new, err: err)
-        expect(err.string).to include('held back: a\x1Bb\x0Ac.')
-      end
-    end
-
-    context 'with held-back speedups in different encodings' do
-      let(:err) { StringIO.new }
-
-      before do
-        create_file(config_name, ['speedups:', '  é: pending', '  !binary "/w==": pending'])
-      end
-
-      it 'names both in UTF-8' do
-        described_class.execute(out: StringIO.new, err: err)
-        expect(err.string).to include("held back: é, \uFFFD.")
       end
     end
 

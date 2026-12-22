@@ -26,12 +26,17 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 ### Changed
 
 - [#35]: `.fastererer.yml` now layers over the shipped defaults instead of standing alone. Keys you
-  do not set keep their default value, so an existing config of `true` and `false` values keeps
-  working unchanged; a speedup set to `false` still disables it, and a key present with no value now
-  inherits the default rather than being treated as enabled.
+  do not set keep their default value, so an existing config of known speedups set to `true` or
+  `false` keeps working unchanged; a speedup set to `false` still disables it, and a key present
+  with no value now inherits the default rather than being treated as enabled.
+- [#35]: Settings whose names are written as symbols, such as `:exclude_paths:`, used to be ignored
+  and now take effect.
 - [#35]: A speedup set to anything other than `true`, `false`, `pending` or no value is now reported
   as an error. A value such as `disable` or a quoted `'false'` used to leave the speedup on without
   a word.
+- [#35]: A speedup or setting name that fastererer does not know, such as `gsub_vs_trr` or
+  `speedup`, is now reported as an error. A misspelled name used to be ignored, so the speedup
+  stayed on. Remove any name that no longer exists, such as `parallel_assignment`.
 - [#35]: `exclude_paths` in a project config is *added to* the shipped defaults rather than
   replacing them, so adding one exclude does not silently start scanning `vendor/`. This differs
   from RuboCop's `AllCops/Exclude`, which replaces the shipped list.
