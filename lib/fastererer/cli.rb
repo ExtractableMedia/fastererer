@@ -30,6 +30,7 @@ module Fastererer
       file_traverser = FileTraverser.new(options[:path], formatter:)
       report_held_back_speedups(file_traverser.config, formatter)
       file_traverser.traverse
+      formatter.output_all_excluded(options[:path] || '.') if file_traverser.all_excluded?
       exit_with_status_for(file_traverser)
     rescue ConfigError => e
       formatter.output_error(e)

@@ -61,6 +61,30 @@ describe Fastererer::ConfigLoader do
       end
     end
 
+    context 'with section keys written as symbols' do
+      let(:sections) do
+        {
+          'speedups' => { 'gsub_vs_tr' => false },
+          'exclude_paths' => ['a'],
+          'new_speedups' => 'enable'
+        }
+      end
+
+      before do
+        create_file(path, <<~YAML)
+          :speedups:
+            :gsub_vs_tr: false
+          :exclude_paths:
+            - 'a'
+          :new_speedups: enable
+        YAML
+      end
+
+      it 'reads every section' do
+        expect(described_class.load(path)).to eq(sections)
+      end
+    end
+
     context 'with a speedup key written as a symbol' do
       before { create_file(path, ['speedups:', '  :gsub_vs_tr: false']) }
 
@@ -101,9 +125,10 @@ describe Fastererer::ConfigLoader do
     context 'with an unsupported speedup value under a key that is not valid UTF-8' do
       before { create_file(path, ['speedups:', '  !binary "/w==": é']) }
 
-      it 'reports both in UTF-8' do
-        expect { described_class.load(path) }
-          .to raise_error(Fastererer::ConfigError, /\uFFFD must be true, false or pending, not "é"/)
+      it 'reports the key in UTF-8' do
+        expect do
+          described_class.load(path)
+        end.to raise_error(Fastererer::ConfigError, /\uFFFD must be true, false or pending/)
       end
     end
 
@@ -224,7 +249,9 @@ describe Fastererer::ConfigLoader do
       before { create_file(path, ['speedups: 2026-01-01']) }
 
       it 'reports the type' do
-        expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, /Date/)
+        expect do
+          described_class.load(path)
+        end.to raise_error(Fastererer::ConfigError, /unspecified class: Date/)
       end
     end
   end

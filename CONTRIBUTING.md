@@ -59,9 +59,9 @@ bundle exec exe/fastererer path/to/file.rb
 A new speedup ships **held back**, so that the release that adds it cannot turn someone's green
 build red:
 
-1. Add its description and URL under `en.fastererer.rules` in `config/locales/en.yml`.
-2. Add it to `config/default.yml` with the value `pending`, not `true`.
-3. Add it to the "Available speedups" list in `README.md`.
+1. Add its description and URL under `en.fastererer.rules` in `config/locales/en.yml`
+2. Add it to `config/default.yml` with the value `pending`, not `true`
+3. Add it to the "Available speedups" list in `README.md`
 4. Flip it to `true` in the next minor release. Say so in `CHANGELOG.md`, because that release can
    report offenses in code that passed before.
 

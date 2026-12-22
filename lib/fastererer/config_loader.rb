@@ -40,7 +40,7 @@ module Fastererer
       loaded = read_yaml || {}
       raise_load_error('the top level must be a mapping') unless loaded.is_a?(Hash)
 
-      loaded
+      loaded.transform_keys(&:to_s)
     end
 
     # A missing file and a directory are left to the read, which names either problem itself

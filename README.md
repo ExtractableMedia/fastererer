@@ -142,10 +142,10 @@ speedups:
   gsub_vs_tr: false
 ```
 
-Only an explicit `false` switches a speedup off. Writing `true` is allowed but never necessary, and
-a key with no value at all inherits the shipped default rather than being read as off. Any value
-other than `true`, `false` or `pending`, such as `disable` or a quoted `'false'`, is reported as an
-error.
+Set a speedup to `false` to switch it off. Writing `true` is allowed but never necessary, and a key
+with no value at all inherits the shipped default rather than being read as off. `pending` holds a
+speedup back, as described under [When a new speedup ships](#when-a-new-speedup-ships). Any other
+value, such as `disable` or a quoted `'false'`, is reported as an error.
 
 The keys are the snake_case names listed under [Available speedups](#available-speedups). Offense
 output shows the same rule in its display form: `gsub_vs_tr` reports as `Performance/GsubVsTr`.
@@ -159,13 +159,14 @@ exclude_paths:
   - 'db/schema.rb'
 ```
 
-> **Note:** Paths you list here are **added to** the three defaults above, not substituted for
-> them. This differs from RuboCop, where `AllCops/Exclude` replaces the shipped list and adding one
-> entry silently drops the rest.
+> **Note:** Paths you list here are **added to** the three defaults above, not substituted for them.
+> This differs from RuboCop, where `AllCops/Exclude` replaces the shipped list and adding one entry
+> silently drops the rest.
 
 Globs resolve relative to the directory you run from. A file named directly on the command line is
 always scanned, even when `exclude_paths` matches it, so `fastererer vendor/foo.rb` inspects that
-file rather than reporting a clean scan.
+file rather than reporting a clean scan. Excludes do apply to a directory you name: when they cover
+every Ruby file in it, fastererer says on the error stream that nothing was scanned.
 
 An entry can hold alternatives in braces, such as `{db,config}/*.rb`, up to 1000 combinations.
 
@@ -190,8 +191,8 @@ new_speedups: enable
 ```
 
 Naming a speedup under `speedups:` yourself always wins over `new_speedups`, so you can adopt them
-one at a time. `pending` is accepted as a synonym for `warn`, for anyone with RuboCop's `NewCops`
-in muscle memory.
+one at a time. `pending` is accepted as a synonym for `warn`, for anyone with RuboCop's `NewCops` in
+muscle memory.
 
 ### Available speedups
 

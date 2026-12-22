@@ -14,13 +14,11 @@ module Fastererer
     PENDING           = ConfigLoader::PENDING
 
     def ignored_speedups
-      @ignored_speedups ||=
-        file[SPEEDUPS_KEY].reject { |_, value| enabled?(value) }.keys.map(&:to_sym)
+      @ignored_speedups ||= speedups_where { |value| !enabled?(value) }
     end
 
     def pending_speedups
-      @pending_speedups ||=
-        file[SPEEDUPS_KEY].select { |_, value| value == PENDING }.keys.map(&:to_sym)
+      @pending_speedups ||= speedups_where { |value| value == PENDING }
     end
 
     def new_speedups_mode
@@ -28,8 +26,7 @@ module Fastererer
     end
 
     def ignored_files
-      @ignored_files ||=
-        file[EXCLUDE_PATHS_KEY].flat_map { |path| Dir[path] }
+      @ignored_files ||= file[EXCLUDE_PATHS_KEY].flat_map { |path| Dir[path] }
     end
 
     def file
@@ -47,6 +44,10 @@ module Fastererer
     end
 
     private
+
+    def speedups_where
+      file[SPEEDUPS_KEY].filter_map { |name, value| name.to_sym if yield(value) }
+    end
 
     def enabled?(value)
       value == PENDING ? new_speedups_mode == :enable : value

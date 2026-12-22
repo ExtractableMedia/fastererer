@@ -114,7 +114,7 @@ Your primary responsibilities:
 - Configuration surface — `config/default.yml` turns every established check on and holds a newly
   added one back as `pending`. A project opts *out* by setting a key to `false` in
   `.fastererer.yml`, found by ascending from the working directory; `exclude_paths` takes globs, and
-  `config/locales/` holds rule descriptions rather than opt-outs
+  `config/locales/` holds rule descriptions rather than opt-outs.
 - Treat `.fastererer.yml` as untrusted input: a scanned checkout can supply its own, so config
   values that reach `Dir[]` or the file system are attacker-influenced, and the YAML must be loaded
   with safe semantics

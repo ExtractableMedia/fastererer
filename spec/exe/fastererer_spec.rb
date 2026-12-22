@@ -132,6 +132,7 @@ describe 'Fastererer CLI' do
       File.binwrite('euc_tw.rb', "# encoding: EUC-TW\ncase 1\nin ^\xA4\xA4\n  1\nend\n")
       File.binwrite('café.rb', "# encoding: ISO-8859-1\ncase 1\nin ^\xE9\xE9\n  1\nend\n")
       create_file('piñata/señor.rb', '[].shuffle.first')
+      create_file('.fastererer.yml', 'new_speedups: disable')
     end
 
     %w[text json rdjsonl].each do |format|

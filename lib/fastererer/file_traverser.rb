@@ -43,6 +43,10 @@ module Fastererer
       @scannable_files ||= @path.directory? ? all_files - ignored_files : all_files
     end
 
+    def all_excluded?
+      scannable_files.empty? && all_files.any?
+    end
+
     private
 
     attr_reader :findings
@@ -83,6 +87,10 @@ module Fastererer
     end
 
     def all_files
+      @all_files ||= find_files
+    end
+
+    def find_files
       return [] if path_missing?
       return [@path.to_s] unless @path.directory?
 

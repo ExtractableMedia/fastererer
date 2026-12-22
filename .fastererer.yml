@@ -1,4 +1,4 @@
-# Only the overrides — everything else comes from the defaults shipped in config/default.yml
+# Only the overrides, because the shipped defaults cover everything else
 
 speedups:
   each_with_index_vs_while: false
