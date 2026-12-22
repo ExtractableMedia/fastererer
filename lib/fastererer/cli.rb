@@ -23,7 +23,7 @@ module Fastererer
       return InitCommand.new(argv.drop(1), out:, err:).run if argv.first == InitCommand::NAME
 
       reject_misplaced_init(argv)
-      run(parse_options(argv), out:, err:)
+      run(parse_options(argv, out:), out:, err:)
     rescue UnknownFormatError, ConfigError, InstallError, UsageError, OptionParser::ParseError => e
       exit_with_usage_error(e, Formatters::Base.new(out:, err:))
     end
@@ -87,17 +87,17 @@ module Fastererer
       argv.map { |argument| argument.valid_encoding? ? argument : argument.b }
     end
 
-    def self.parse_options(argv)
+    def self.parse_options(argv, out:)
       options = {}
-      options[:path] = build_parser(options).parse(argv).first
+      options[:path] = build_parser(options, out).parse(argv).first
       options
     end
 
-    def self.build_parser(options)
+    def self.build_parser(options, out)
       OptionParser.new do |opts|
         describe_usage(opts)
         add_output_options(opts, options)
-        add_information_options(opts, options)
+        add_information_options(opts, options, out)
       end
     end
 
@@ -108,13 +108,13 @@ module Fastererer
       opts.on('--no-color', 'Disable ANSI color in output') { options[:no_color] = true }
     end
 
-    def self.add_information_options(opts, options)
+    def self.add_information_options(opts, options, out)
       opts.on('--show-config', 'Print the effective configuration') do
         options[:show_config] = true
       end
       opts.on('--mcp', 'Start an MCP server on stdio (experimental)') { options[:mcp] = true }
-      opts.on('-h', '--help', 'Show this help') { show_help_and_exit(opts) }
-      opts.on('-v', '--version', 'Show version') { show_version_and_exit }
+      opts.on('-h', '--help', 'Show this help') { show_help_and_exit(opts, out) }
+      opts.on('-v', '--version', 'Show version') { show_version_and_exit(out) }
     end
 
     def self.describe_usage(opts)
@@ -125,13 +125,13 @@ module Fastererer
       opts.separator("\nOptions:")
     end
 
-    def self.show_help_and_exit(opts)
-      puts opts
+    def self.show_help_and_exit(opts, out)
+      out.puts opts
       exit
     end
 
-    def self.show_version_and_exit
-      puts VERSION
+    def self.show_version_and_exit(out)
+      out.puts VERSION
       exit
     end
   end
