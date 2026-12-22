@@ -14,6 +14,10 @@ module Fastererer
         output_statistics(report)
       end
 
+      def output_error(error)
+        err.puts Painter.paint(sanitize(error.message), :red)
+      end
+
       private
 
       def output_offenses(report)

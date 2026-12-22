@@ -50,6 +50,75 @@ describe Fastererer::Config do
       2.times { config.file }
       expect(YAML).to have_received(:load_file).once
     end
+
+    context 'with a config that cannot be loaded' do
+      include FileHelper
+
+      include_context 'isolated environment'
+
+      let(:location) { File.join(Dir.pwd, described_class::FILE_NAME) }
+
+      {
+        'a syntax error' => ['speedups: [', /\Adid not find .+ at line 2 column 1\z/],
+        'a disallowed tag' => ['speedups: !ruby/object:Foo {}', /unspecified class: Foo\z/],
+        'an alias' => ["a: &a {}\nspeedups: *a", /\Aaliases are not supported\z/],
+        'a malformed number' => ['speedups: !!float abc', /\Ainvalid value for Float/],
+        'a top-level list' => ['- speedups', /\Athe top level must be a mapping\z/],
+        'a top-level string' => ['speedups', /\Athe top level must be a mapping\z/]
+      }.each do |description, (content, problem)|
+        it "names the file and the problem for #{description}", :aggregate_failures do
+          create_file(described_class::FILE_NAME, content)
+          expect { described_class.new.file }.to raise_error(Fastererer::ConfigError) do |error|
+            expect(error.message).to start_with("Cannot load #{location}: ")
+            expect(error.message.delete_prefix("Cannot load #{location}: ")).to match(problem)
+          end
+        end
+      end
+
+      [LoadError, SystemStackError].each do |error_class|
+        it "names the file and the problem for a #{error_class}" do
+          create_file(described_class::FILE_NAME)
+          allow(YAML).to receive(:load_file).and_raise(error_class, 'boom')
+          expect do
+            described_class.new.file
+          end.to raise_error(Fastererer::ConfigError, "Cannot load #{location}: boom")
+        end
+      end
+    end
+
+    context 'when the config is a directory' do
+      include_context 'isolated environment'
+
+      let(:location) { File.join(Dir.pwd, described_class::FILE_NAME) }
+
+      before { Dir.mkdir(described_class::FILE_NAME) }
+
+      it 'names the file only once' do
+        expect do
+          described_class.new.file
+        end.to raise_error(Fastererer::ConfigError, "Cannot load #{location}: Is a directory")
+      end
+    end
+
+    context 'when the path and the problem are in different encodings' do
+      include FileHelper
+
+      include_context 'isolated environment'
+
+      let(:directory) { File.expand_path('é') }
+
+      before do
+        create_file('é/.fastererer.yml')
+        allow(Dir).to receive(:pwd).and_return(directory.b)
+        allow(YAML).to receive(:load_file).and_raise(ArgumentError, 'Fé'.encode('ISO-8859-1'))
+      end
+
+      it 'names both in UTF-8' do
+        expect do
+          described_class.new.file
+        end.to raise_error(Fastererer::ConfigError, "Cannot load #{directory}/.fastererer.yml: Fé")
+      end
+    end
   end
 
   describe '#file_location' do

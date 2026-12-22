@@ -60,6 +60,26 @@ describe Fastererer::CLI do
       end
     end
 
+    context 'when an unknown flag holds unprintable text' do
+      let(:argv) { ["--a\e\nb"] }
+
+      it 'prints the text escaped on a single line', :aggregate_failures do
+        expect do
+          described_class.execute
+        end.to output("invalid option: --a\\x1B\\x0Ab\n").to_stderr.and raise_error(SystemExit)
+      end
+    end
+
+    context 'when an unknown flag resembles a known one' do
+      let(:argv) { ['--formt'] }
+
+      it 'keeps the suggestion on its own line', :aggregate_failures do
+        expect { described_class.execute }
+          .to output(/^invalid option: --formt\nDid you mean\?  format$/).to_stderr
+          .and raise_error(SystemExit)
+      end
+    end
+
     context 'with a path argument' do
       let(:argv) { ['nested'] }
 
@@ -130,6 +150,44 @@ describe Fastererer::CLI do
       it 'names the format on the error stream and exits', :aggregate_failures do
         expect { described_class.execute(err: err) }.to raise_error(SystemExit)
         expect(err.string).to include('Unknown format')
+      end
+    end
+
+    %w[text json rdjsonl].each do |format|
+      context "with a config that cannot be loaded and --format #{format}" do
+        let(:argv) { ['--format', format] }
+        let(:out) { StringIO.new }
+        let(:err) { StringIO.new }
+
+        before do
+          create_file('user.rb', '[].shuffle.first')
+          create_file('.fastererer.yml', 'speedups: [')
+        end
+
+        it 'prints only one line, on stderr, and exits 2', :aggregate_failures do
+          expect do
+            described_class.execute(out: out, err: err)
+          end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+          expect(out.string).to be_empty
+          expect(err.string).to match(/\ACannot load .+\.fastererer\.yml: .+\n\z/)
+        end
+      end
+    end
+
+    context 'with unprintable text in a config problem and its path' do
+      let(:err) { StringIO.new }
+
+      before do
+        create_file("line\nbreak/.fastererer.yml", 'speedups: !ruby/object:A%1BB {}')
+        create_file("line\nbreak/user.rb", '[].sample')
+      end
+
+      it 'prints the text escaped on a single line', :aggregate_failures do
+        Dir.chdir("line\nbreak") do
+          expect { described_class.execute(err: err) }.to raise_error(SystemExit)
+        end
+        expect(err.string).to include('line\x0Abreak').and end_with("A\\x1BB\n")
+        expect(err.string.chomp).not_to match(/[[:cntrl:]]/)
       end
     end
   end
