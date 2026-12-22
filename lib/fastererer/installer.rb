@@ -33,8 +33,8 @@ module Fastererer
       #   each_with_index_vs_while: false
       #   gsub_vs_tr: false
 
-      # Extra paths to skip. These are ADDED to the shipped defaults (tmp/**/*.rb, vendor/**/*.rb,
-      # node_modules/**/*.rb) — listing your own does not replace them.
+      # Extra paths to skip. These are ADDED to the shipped defaults, which
+      # `fastererer --show-config` lists — listing your own does not replace them.
       #
       # exclude_paths:
       #   - 'db/schema.rb'
