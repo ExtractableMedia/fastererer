@@ -2,6 +2,7 @@
 
 require 'yaml'
 require 'pathname'
+require_relative 'utf8'
 
 module Fastererer
   class Config
@@ -26,10 +27,11 @@ module Fastererer
     end
 
     def file_location
+      # Searched as bytes because ascend raises on a directory name that is not valid UTF-8
       @file_location ||=
-        Pathname(Dir.pwd)
+        Pathname(Dir.pwd.b)
         .enum_for(:ascend)
-        .map { |dir| File.join(dir.to_s, FILE_NAME) }
+        .map { |dir| Utf8.label(File.join(dir.to_s, FILE_NAME)) }
         .find { |f| File.exist?(f) }
     end
 
