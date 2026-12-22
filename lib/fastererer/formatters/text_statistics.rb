@@ -5,7 +5,8 @@ require_relative '../painter'
 module Fastererer
   module Formatters
     class TextStatistics
-      def initialize(report)
+      def initialize(report, stream:)
+        @stream                  = stream
         @files_inspected_count   = report.files_inspected_count
         @offenses_detected_count = report.offenses_detected_count
         @unparsable_files_count  = report.unparsable_files.count
@@ -19,14 +20,14 @@ module Fastererer
       def inspected_files_output
         count = @files_inspected_count
 
-        Painter.paint("#{count} #{pluralize(count, 'file')} inspected", :green)
+        Painter.paint("#{count} #{pluralize(count, 'file')} inspected", :green, stream: @stream)
       end
 
       def offenses_detected_output
         count = @offenses_detected_count
         color = count.zero? ? :green : :red
 
-        Painter.paint("#{count} #{pluralize(count, 'offense')} detected", color)
+        Painter.paint("#{count} #{pluralize(count, 'offense')} detected", color, stream: @stream)
       end
 
       def unparsable_files_output
@@ -34,7 +35,8 @@ module Fastererer
 
         count = @unparsable_files_count
 
-        Painter.paint("#{count} unparsable #{pluralize(count, 'file')} found", :red)
+        Painter.paint("#{count} unparsable #{pluralize(count, 'file')} found", :red,
+                      stream: @stream)
       end
 
       def pluralize(count, singular)

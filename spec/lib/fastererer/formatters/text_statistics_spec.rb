@@ -11,7 +11,7 @@ describe Fastererer::Formatters::TextStatistics do
   let(:findings) { [] }
   let(:inspected_count) { 0 }
   let(:parse_errors) { [] }
-  let(:statistics) { described_class.new(report) }
+  let(:statistics) { described_class.new(report, stream: StringIO.new) }
 
   describe '#to_s' do
     context 'with unparsable files' do

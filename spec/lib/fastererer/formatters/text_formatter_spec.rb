@@ -3,6 +3,7 @@
 require 'spec_helper'
 
 describe Fastererer::Formatters::TextFormatter do
+  include EnvHelper
   include FormatterHelpers
 
   subject(:formatter) { described_class.new(out: out, err: err) }
@@ -10,9 +11,7 @@ describe Fastererer::Formatters::TextFormatter do
   let(:out) { StringIO.new }
   let(:err) { StringIO.new }
 
-  before { Fastererer::Painter.disable! }
-
-  after { Fastererer::Painter.enable! }
+  around { |example| with_env('NO_COLOR', nil) { example.run } }
 
   describe '#render' do
     context 'with offenses across files and rules' do
@@ -114,15 +113,70 @@ describe Fastererer::Formatters::TextFormatter do
         expect(out.string).to eq("1 file inspected, 0 offenses detected, 1 unparsable file found\n")
       end
     end
+
+    context 'when only stdout is a terminal' do
+      let(:findings) { [finding(path: 'a.rb', line: 1, description: 'Slow A')] }
+      let(:unparsable) { [Fastererer::ErrorData.new('bad.rb', 'Err', 'boom')] }
+
+      before do
+        allow(out).to receive(:tty?).and_return(true)
+        formatter.render(report(findings:, inspected: 1, missing: 'no.rb', unparsable:))
+      end
+
+      it 'colors the offense line and every statistic', :aggregate_failures do
+        expect(out.string).to start_with("\e[31ma.rb:1\e[0m: \e[35mW\e[0m: ")
+        expect(out.string).to include("\e[32m1 file inspected\e[0m, \e[31m1 offense detected\e[0m")
+        expect(out.string).to end_with("\e[31m1 unparsable file found\e[0m\n")
+      end
+
+      it 'leaves stderr plain' do
+        expect(err.string).to start_with("No such file or directory - no.rb\n")
+      end
+    end
+
+    context 'when stdout is a terminal and there are no offenses' do
+      before { allow(out).to receive(:tty?).and_return(true) }
+
+      it 'colors the offense count green' do
+        formatter.render(report(inspected: 1))
+        expect(out.string).to eq("\e[32m1 file inspected\e[0m, \e[32m0 offenses detected\e[0m\n")
+      end
+    end
+
+    context 'when only stderr is a terminal' do
+      let(:findings) { [finding(path: 'a.rb', line: 1, description: 'Slow A')] }
+
+      before do
+        allow(err).to receive(:tty?).and_return(true)
+        formatter.render(report(findings:, inspected: 1, missing: 'no.rb'))
+      end
+
+      it 'colors the missing-path message' do
+        expect(err.string).to eq("\e[31mNo such file or directory - no.rb\e[0m\n")
+      end
+
+      it 'leaves stdout plain' do
+        expect(out.string).not_to include("\e")
+      end
+    end
   end
 
   describe '#output_error' do
-    context 'when color is on' do
-      before { allow(Fastererer::Painter).to receive(:colorize?).and_return(true) }
+    context 'when stderr is a terminal' do
+      before { allow(err).to receive(:tty?).and_return(true) }
 
       it 'prints the escaped message in red on stderr' do
         formatter.output_error(StandardError.new("no\e"))
         expect(err.string).to eq("\e[31mno\\x1B\e[0m\n")
+      end
+    end
+
+    context 'when only stdout is a terminal' do
+      before { allow(out).to receive(:tty?).and_return(true) }
+
+      it 'prints the message on stderr without color' do
+        formatter.output_error(StandardError.new('no'))
+        expect(err.string).to eq("no\n")
       end
     end
   end

@@ -10,7 +10,7 @@ module Fastererer
 
     @disabled = false
 
-    def self.paint(string, color)
+    def self.paint(string, color, stream:)
       # Validate before short-circuit so bad color symbols surface even with --no-color/NO_COLOR.
       color_code = COLOR_CODES[color.to_sym]
       if color_code.nil?
@@ -18,7 +18,7 @@ module Fastererer
               "Color #{color} is not supported. Allowed colors are #{COLOR_CODES.keys.join(', ')}"
       end
 
-      return string unless colorize?
+      return string unless colorize?(stream)
 
       paint_with_code(string, color_code)
     end
@@ -36,11 +36,11 @@ module Fastererer
       @disabled = false
     end
 
-    def self.colorize?
+    def self.colorize?(stream)
       return false unless ENV.fetch('NO_COLOR', '').empty?
       return false if @disabled
 
-      $stdout.tty?
+      stream.tty?
     end
   end
 end

@@ -15,7 +15,7 @@ module Fastererer
       end
 
       def output_error(error)
-        err.puts Painter.paint(sanitize(error.message), :red)
+        err.puts Painter.paint(sanitize(error.message), :red, stream: err)
       end
 
       private
@@ -29,7 +29,7 @@ module Fastererer
 
       def output_group(group)
         group.each do |finding|
-          location = Painter.paint(sanitize("#{finding.path}:#{finding.line}"), :red)
+          location = Painter.paint(sanitize("#{finding.path}:#{finding.line}"), :red, stream: out)
           out.puts "#{location}: #{severity}: #{Explanation.format_line(finding)}"
         end
       end
@@ -43,7 +43,7 @@ module Fastererer
         return unless report.missing_path
 
         message = "No such file or directory - #{sanitize(report.missing_path)}"
-        err.puts Painter.paint(message, :red)
+        err.puts Painter.paint(message, :red, stream: err)
       end
 
       def output_parse_errors(report)
@@ -56,11 +56,11 @@ module Fastererer
       end
 
       def output_statistics(report)
-        out.puts TextStatistics.new(report)
+        out.puts TextStatistics.new(report, stream: out)
       end
 
       def severity
-        @severity ||= Painter.paint('W', :magenta)
+        @severity ||= Painter.paint('W', :magenta, stream: out)
       end
     end
   end

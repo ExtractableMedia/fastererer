@@ -99,9 +99,10 @@ Machine formats write only their payload to stdout; diagnostics (parse errors, a
 stderr, so `fastererer -f json > findings.json` captures clean JSON. An unrecognized format name is
 a usage error: the name is reported on stderr and fastererer exits `2` without scanning.
 
-Color output is auto-disabled when STDOUT isn't a TTY, when `NO_COLOR` is set (see
-[no-color.org](https://no-color.org/)), or when `--no-color` is passed — so CI logs, piped output
-(`fastererer | grep`), and editor integrations get plain text without configuration.
+Color is decided separately for stdout and stderr, and is off for whichever isn't a terminal. It is
+also off when `NO_COLOR` is set (see [no-color.org](https://no-color.org/)) or `--no-color` is
+passed. So CI logs, piped output (`fastererer | grep`) and editor integrations get plain text
+without configuration.
 
 `-f json` produces one document with a `summary` of run counts and a flat `offenses` array (each
 offense carries `path`, `line`, `rule`, `rule_key`, `message`, and `url`). `rule` is the display

@@ -3,6 +3,7 @@
 require 'spec_helper'
 require 'open3'
 require 'json'
+require 'pty'
 
 # This spec exercises the executable as a black box (shells out to `exe/fastererer` and asserts on
 # exit codes), so its subject is the CLI binary, not a Ruby class
@@ -83,7 +84,6 @@ describe 'Fastererer CLI' do
   end
 
   describe 'color output' do
-    # Backtick subshells are non-TTY, so these only assert the negative; positive in painter_spec
     before { create_file('user.rb', '[].shuffle.first') }
 
     it 'auto-disables color when STDOUT is piped', :aggregate_failures do
@@ -92,14 +92,20 @@ describe 'Fastererer CLI' do
       expect(output).to include('user.rb')
     end
 
-    it 'auto-disables color when NO_COLOR is set' do
-      output = `NO_COLOR=1 #{fasterer_bin}`
-      expect(output).not_to include("\e[")
+    it 'colors the report in a terminal' do
+      expect(terminal_output).to include("\e[31muser.rb:1\e[0m")
     end
 
-    it 'auto-disables color when --no-color is passed' do
-      output = `#{fasterer_bin} --no-color`
+    it 'prints a plain report in a terminal when NO_COLOR is set', :aggregate_failures do
+      output = terminal_output(no_color: '1')
       expect(output).not_to include("\e[")
+      expect(output).to include('user.rb:1')
+    end
+
+    it 'prints a plain report in a terminal when --no-color is passed', :aggregate_failures do
+      output = terminal_output('--no-color')
+      expect(output).not_to include("\e[")
+      expect(output).to include('user.rb:1')
     end
   end
 
@@ -245,6 +251,22 @@ describe 'Fastererer CLI' do
     Open3.capture3(environment, fasterer_bin, *arguments, **).first(2).map do |output|
       output.force_encoding(Encoding::UTF_8)
     end
+  end
+
+  def terminal_output(*arguments, no_color: nil)
+    PTY.open do |terminal, stdout|
+      process_id = spawn({ 'NO_COLOR' => no_color }, fasterer_bin, *arguments, out: stdout)
+      stdout.close
+      read_until_closed(terminal).tap { Process.wait(process_id) }
+    end
+  end
+
+  # Linux raises EIO rather than reaching end of file once the other side closes
+  def read_until_closed(terminal)
+    output = +''
+    loop { output << terminal.readpartial(4096) }
+  rescue EOFError, Errno::EIO
+    output
   end
 
   def fasterer_bin
