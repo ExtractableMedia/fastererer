@@ -187,12 +187,56 @@ describe 'Fastererer CLI' do
     end
   end
 
+  describe 'MCP server' do
+    before { create_file('user.rb', '[].shuffle.first') }
+
+    it 'answers over stdio, writing nothing but protocol messages', :aggregate_failures do
+      stdout, stderr, status = Open3.capture3(fasterer_bin, '--mcp', stdin_data: mcp_session)
+      result = stdout.lines.map { |line| JSON.parse(line) }.last['result']
+      expect(result.dig('structuredContent', 'offenses')).to contain_exactly(include('line' => 1))
+      expect(stderr).to be_empty
+      expect(status).to be_success
+    end
+
+    context 'with a project directory outside ASCII and an ASCII locale' do
+      let(:project) { File.expand_path('piñata') }
+
+      before { create_file('piñata/vendor/gem.rb', '[].shuffle.first') }
+
+      it 'applies the excludes to an absolute path' do
+        session = mcp_session(path: project)
+        stdout, = Dir.chdir(project) { capture_utf8('--mcp', locale: 'C', stdin_data: session) }
+        expect(stdout.lines.last).to match(/Every Ruby file in \S+ is excluded/)
+      end
+
+      it 'inspects a file whose name is outside ASCII too' do
+        create_file('piñata/señor.rb', '[].shuffle.first')
+        session = mcp_session(path: 'señor.rb')
+        stdout, = Dir.chdir(project) { capture_utf8('--mcp', locale: 'C', stdin_data: session) }
+        expect(JSON.parse(stdout.lines.last)['result']).to include('isError' => false)
+      end
+    end
+  end
+
   private
 
-  def capture_utf8(*arguments, locale: nil, ruby_options: nil)
+  def mcp_session(path: 'user.rb')
+    client_info = { name: 'spec', version: '1' }
+    client = { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: client_info }
+    inspection = { name: 'fastererer_inspection', arguments: { path: } }
+    messages = [
+      { id: 1, method: 'initialize', params: client },
+      { method: 'notifications/initialized' },
+      { id: 2, method: 'tools/call', params: inspection }
+    ]
+
+    messages.map { |message| "#{JSON.generate(jsonrpc: '2.0', **message)}\n" }.join
+  end
+
+  def capture_utf8(*arguments, locale: nil, ruby_options: nil, **)
     environment = { 'LC_ALL' => locale, 'RUBYOPT' => ruby_options }.compact
     environment['RUBYOPT'] &&= "#{ENV.fetch('RUBYOPT', nil)} #{ruby_options}"
-    Open3.capture3(environment, fasterer_bin, *arguments).first(2).map do |output|
+    Open3.capture3(environment, fasterer_bin, *arguments, **).first(2).map do |output|
       output.force_encoding(Encoding::UTF_8)
     end
   end
