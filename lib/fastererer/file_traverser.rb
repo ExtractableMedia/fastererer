@@ -7,6 +7,7 @@ require_relative 'analyzer'
 require_relative 'config'
 require_relative 'finding'
 require_relative 'report'
+require_relative 'utf8'
 require_relative 'formatters/text_formatter'
 
 module Fastererer
@@ -18,7 +19,7 @@ module Fastererer
     attr_reader :config, :parse_error_paths
 
     def initialize(path, formatter: Formatters::TextFormatter.new)
-      @path = Pathname(path || '.')
+      @path = Pathname(Utf8.label(path || '.'))
       @parse_error_paths = []
       @config = Config.new
       @formatter = formatter
@@ -91,9 +92,15 @@ module Fastererer
       return [@path.to_s] unless @path.directory?
 
       # base: takes the directory literally; interpolating it would read [ ] { } * ? as pattern
-      Dir.glob('**/*.rb', base: @path.to_s).map do |relative_path|
-        Pathname(File.join(@path, relative_path)).cleanpath.to_s
-      end
+      Dir.glob('**/*.rb', base: @path.to_s).map { |relative_path| clean_path(relative_path) }
+    end
+
+    # Joined as bytes because cleanpath raises on a file name that is not valid UTF-8
+    def clean_path(relative_path)
+      directory = @path.to_s
+      encoding = Encoding.compatible?(directory, relative_path) || directory.encoding
+      joined_path = File.join(directory.b, relative_path.b)
+      Pathname(joined_path).cleanpath.to_s.force_encoding(encoding)
     end
 
     def ignored_speedups
@@ -111,7 +118,7 @@ module Fastererer
 
   ErrorData = Struct.new(:file_path, :error_class, :error_message) do
     def to_s
-      "#{file_path} - #{error_class} - #{error_message}"
+      to_a.map { |part| Utf8.convert(part) }.join(' - ')
     end
   end
 end

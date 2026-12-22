@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative '../utf8'
+
 module Fastererer
   module Formatters
     class Base
@@ -25,8 +27,7 @@ module Fastererer
       end
 
       def sanitize(text)
-        utf8_text = text.to_s.encode(Encoding::UTF_8, invalid: :replace, undef: :replace).scrub
-        utf8_text.gsub(UNSAFE_CHARS) { |char| escape(char.ord) }
+        Utf8.convert(text).gsub(UNSAFE_CHARS) { |char| escape(char.ord) }
       end
 
       def escape(codepoint)
