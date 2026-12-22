@@ -513,9 +513,8 @@ will not until Step 9: it skips drafts.
    ```
 
    Always the binstub, never `bundle exec rspec`. Run it **whole**: `.simplecov` applies the 100%
-   line and branch floors only when the invocation names no path and no `-e`, `--example`, `-t` or
-   `--tag`, so a narrowed run reports coverage without failing on it and proves nothing. The suite
-   is small.
+   line and branch floors only to a whole-suite run (`bin/rspec`, `bin/rspec spec` or `bin/rake`),
+   so a narrowed run reports coverage without failing on it and proves nothing. The suite is small.
 
 1. **Stop on any failure.** Show the user the output and let them decide whether to fix it here or
    abort. Do not push a red branch: the force push in Step 6 rewrites what is already on the remote,

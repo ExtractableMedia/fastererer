@@ -18,8 +18,9 @@ erase the original; GitHub keeps it in the description's edit history.
 - Run a specific test file: `bin/rspec path/to/spec_file.rb`
 - Run a specific example: `bin/rspec path/to/spec_file.rb:line_number`
 - **A narrowed run proves nothing about coverage.** `.simplecov` applies its 100% line and branch
-  floors only when the invocation names no path and no `-e`, `--example`, `-t` or `--tag`; anything
-  narrower reports coverage without failing on it. The suite is small — run it whole before
+  floors only to a whole-suite run: `bin/rspec`, `bin/rspec spec` or `bin/rake`. A run that names a
+  file or directory under `spec/`, or selects examples with an option such as `-e`, `--tag` or
+  `--pattern`, reports coverage without failing on it. The suite is small — run it whole before
   claiming coverage holds.
 - See `spec/CLAUDE.md` for conventions on writing and structuring specs
 

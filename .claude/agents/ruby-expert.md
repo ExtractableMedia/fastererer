@@ -171,10 +171,10 @@ Your primary responsibilities:
   the "not an offense" branch untaken and fails the suite
 - Coverage counts every file under `lib/`, loaded or not: a new scanner that nothing `require`s
   reports 0% and red-builds the suite even when every spec passes
-- Run specs with `bin/rspec`, never `bundle exec rspec`. Narrow while iterating, but the coverage
-  floors apply only when the invocation names no path and no `-e`/`--example`/`-t`/`--tag` — a
-  narrowed run reports coverage without enforcing it, so run the whole suite before claiming
-  coverage holds
+- Run specs with `bin/rspec`, never `bundle exec rspec`. Narrow while iterating, but `.simplecov`
+  applies the 100% line and branch floors only to a whole-suite run (`bin/rspec`, `bin/rspec spec`
+  or `bin/rake`) — a narrowed run reports coverage without enforcing it, so run the whole suite
+  before claiming coverage holds.
 
 **Performance (the gem must practice what it preaches):**
 
