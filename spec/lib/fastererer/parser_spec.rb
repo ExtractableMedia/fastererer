@@ -13,8 +13,9 @@ describe Fastererer::Parser do
     end
 
     it 'surfaces every parse error, not just the first' do
-      expect { described_class.parse('}{') }
-        .to raise_error(Fastererer::ParseError, /ignoring it.*ignoring it/m)
+      expect do
+        described_class.parse('}{')
+      end.to raise_error(Fastererer::ParseError, /ignoring it.*ignoring it/m)
     end
   end
 end

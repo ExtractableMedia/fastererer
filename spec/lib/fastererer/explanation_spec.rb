@@ -16,8 +16,9 @@ describe Fastererer::Explanation do
     end
 
     it 'raises UnknownRuleError on an unknown rule' do
-      expect { described_class.for(:no_such_rule) }
-        .to raise_error(Fastererer::UnknownRuleError, /Unknown rule: :no_such_rule/)
+      expect do
+        described_class.for(:no_such_rule)
+      end.to raise_error(Fastererer::UnknownRuleError, /Unknown rule: :no_such_rule/)
     end
   end
 
@@ -42,8 +43,9 @@ describe Fastererer::Explanation do
 
   describe '#initialize' do
     it 'raises UnknownRuleError naming the offending key' do
-      expect { described_class.new(:no_such_rule) }
-        .to raise_error(Fastererer::UnknownRuleError, /Unknown rule: :no_such_rule/)
+      expect do
+        described_class.new(:no_such_rule)
+      end.to raise_error(Fastererer::UnknownRuleError, /Unknown rule: :no_such_rule/)
     end
   end
 

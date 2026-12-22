@@ -41,6 +41,17 @@ for the commands used to run them, the coverage floors, and the conventions that
 - Use single-line `let` statements and `before` blocks whenever they fit the 100-character RuboCop
   limit (e.g. `let(:offense) { described_class.new(:gsub_vs_tr, 12) }`, `before { analyzer.scan }`)
 - Generally prefer fewer lines — avoid unnecessary multi-line blocks for simple expressions
+- **Put a block expectation that doesn't fit on one line in `do … end`**, with the matcher on the
+  `end` line, rather than starting the next line with `.to`:
+
+  ```ruby
+  expect do
+    described_class.new.file
+  end.to raise_error(Fastererer::ConfigError, 'message')
+  ```
+
+  A chain such as `.to ….and …` follows the same layout when all of it fits on the `end` line. Only
+  a longer chain keeps its leading dots, with `.to …` and `.and …` each on their own line.
 - When `RSpec/MultipleExpectations` fires on assertions that describe one behavior, tag the example
   `:aggregate_failures` rather than reshaping them. The cop counts an `expect` inside a
   `raise_error` block, so an exit status checked with the message printed alongside it needs the
