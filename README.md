@@ -408,10 +408,11 @@ nothing, and an absolute path outside the workspace reaches the check run unchan
 expose the runner's directory layout.
 
 GitHub caps Actions annotations at [10 warnings per step][annotation-limits], and silently drops the
-rest with no indication in the UI. Below that ceiling this is the simplest possible integration.
-Above it, pipe the `rdjsonl` output to reviewdog with `-reporter=github-check`, which posts every
-finding as an annotation through the Checks API, at the cost of installing reviewdog and granting it
-`checks: write`.
+rest with no indication in the UI. The job log still lists every message, but without its file or
+line, so rerun with `-f text` to locate the findings past the cap. Below that ceiling this is the
+simplest possible integration. Above it, pipe the `rdjsonl` output to reviewdog with
+`-reporter=github-check`, which posts every finding as an annotation through the Checks API, at the
+cost of installing reviewdog and granting it `checks: write`.
 
 ## Migrating from fasterer
 
