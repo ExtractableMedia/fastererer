@@ -36,8 +36,9 @@ describe Fastererer::RuleCatalog do
     end
 
     it 'raises UnknownRuleError when the key is unknown' do
-      expect { described_class.fetch(:no_such_rule) }
-        .to raise_error(Fastererer::UnknownRuleError, /Unknown rule: :no_such_rule/)
+      expect do
+        described_class.fetch(:no_such_rule)
+      end.to raise_error(Fastererer::UnknownRuleError, /Unknown rule: :no_such_rule/)
     end
   end
 
@@ -47,8 +48,9 @@ describe Fastererer::RuleCatalog do
     end
 
     it 'raises UnknownRuleError for an unknown rule' do
-      expect { described_class.validate!(:no_such_rule) }
-        .to raise_error(Fastererer::UnknownRuleError, /Unknown rule: :no_such_rule/)
+      expect do
+        described_class.validate!(:no_such_rule)
+      end.to raise_error(Fastererer::UnknownRuleError, /Unknown rule: :no_such_rule/)
     end
   end
 

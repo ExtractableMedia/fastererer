@@ -21,8 +21,9 @@ describe Fastererer::CLI do
       before { create_file('user.rb', '[].shuffle.first') }
 
       it 'exits 1 so the shell sees a failing status', :aggregate_failures do
-        expect { described_class.execute }
-          .to raise_error(SystemExit) { |error| expect(error.status).to eq(1) }
+        expect do
+          described_class.execute
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(1) }
       end
     end
 
@@ -594,18 +595,21 @@ describe Fastererer::CLI do
     end
 
     it 'rejects an unknown flag' do
-      expect { described_class.parse_options(['--nope']) }
-        .to raise_error(OptionParser::InvalidOption)
+      expect do
+        described_class.parse_options(['--nope'])
+      end.to raise_error(OptionParser::InvalidOption)
     end
 
     it 'prints the version and exits for --version' do
-      expect { described_class.parse_options(['--version']) }
-        .to output("#{Fastererer::VERSION}\n").to_stdout.and raise_error(SystemExit)
+      expect do
+        described_class.parse_options(['--version'])
+      end.to output("#{Fastererer::VERSION}\n").to_stdout.and raise_error(SystemExit)
     end
 
     it 'prints the usage banner and exits for --help' do
-      expect { described_class.parse_options(['--help']) }
-        .to output(/Usage: fastererer/).to_stdout.and raise_error(SystemExit)
+      expect do
+        described_class.parse_options(['--help'])
+      end.to output(/Usage: fastererer/).to_stdout.and raise_error(SystemExit)
     end
 
     it 'lists every format for --help' do

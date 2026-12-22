@@ -5,8 +5,7 @@ require 'spec_helper'
 describe Fastererer::Offense do
   describe '#initialize' do
     it 'raises UnknownRuleError when offense_name is unknown' do
-      expect { described_class.new(:no_such_rule, 1) }
-        .to raise_error(Fastererer::UnknownRuleError)
+      expect { described_class.new(:no_such_rule, 1) }.to raise_error(Fastererer::UnknownRuleError)
     end
 
     it 'stores offense_name when the rule is known' do
