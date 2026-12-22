@@ -108,8 +108,9 @@ describe Fastererer::Config do
       let(:directory) { File.expand_path('é') }
 
       before do
-        create_file('é/.fastererer.yml')
-        allow(Dir).to receive(:pwd).and_return(directory.b)
+        locale_directory = directory.encode(Encoding::Windows_1252)
+        create_file("#{locale_directory}/.fastererer.yml")
+        allow(Dir).to receive(:pwd).and_return(locale_directory)
         allow(YAML).to receive(:load_file).and_raise(ArgumentError, 'Fé'.encode('ISO-8859-1'))
       end
 
@@ -141,6 +142,20 @@ describe Fastererer::Config do
         create_file('café/.fastererer.yml')
         directory = File.expand_path('café')
         allow(Dir).to receive(:pwd).and_return(directory.b)
+        expect(described_class.new.file_location).to eq("#{directory}/.fastererer.yml")
+      end
+
+      it 'returns a file in a directory named in the encoding of the locale' do
+        directory = File.join(Dir.pwd, 'café'.encode(Encoding::ISO_8859_1))
+        create_file("#{directory}/.fastererer.yml")
+        allow(Dir).to receive(:pwd).and_return(directory)
+        expect(described_class.new.file_location).to eq("#{directory}/.fastererer.yml")
+      end
+
+      it 'searches the ancestors of a valid directory name that ascend cannot split' do
+        directory = File.join(Dir.pwd, '更新'.encode(Encoding::EUC_JP))
+        create_file("#{directory}/.fastererer.yml")
+        allow(Dir).to receive(:pwd).and_return("#{directory}/sub")
         expect(described_class.new.file_location).to eq("#{directory}/.fastererer.yml")
       end
 
