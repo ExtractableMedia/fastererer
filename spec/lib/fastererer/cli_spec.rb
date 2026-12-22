@@ -495,6 +495,21 @@ describe Fastererer::CLI do
       end
     end
 
+    %w[-v --version].each do |flag|
+      context "with #{flag} after init" do
+        let(:argv) { ['init', flag] }
+        let(:out) { StringIO.new }
+
+        it 'prints the version to the injected stream and exits 0', :aggregate_failures do
+          expect do
+            described_class.execute(out:, err: StringIO.new)
+          end.to raise_error(SystemExit) { |error| expect(error.status).to eq(0) }
+          expect(out.string).to eq("#{Fastererer::VERSION}\n")
+          expect(File).not_to exist(config_name)
+        end
+      end
+    end
+
     context 'with a path literally named init' do
       let(:argv) { ['./init'] }
 
@@ -550,6 +565,40 @@ describe Fastererer::CLI do
       end
     end
 
+    context 'with --help' do
+      let(:argv) { ['--help'] }
+      let(:out) { StringIO.new }
+
+      it 'prints the usage banner to the injected stream and exits 0', :aggregate_failures do
+        expect do
+          described_class.execute(out:, err: StringIO.new)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(0) }
+        expect(out.string).to start_with('Usage: fastererer [options] [path]')
+      end
+
+      it 'lists the init command in line with the options', :aggregate_failures do
+        expect { described_class.execute(out:, err: StringIO.new) }.to raise_error(SystemExit)
+        expect(out.string).to match(/^ {4}init {29}Write a starter/)
+      end
+
+      it 'lists every format', :aggregate_failures do
+        expect { described_class.execute(out:, err: StringIO.new) }.to raise_error(SystemExit)
+        expect(out.string).to include('format: text, json, rdjsonl, github')
+      end
+    end
+
+    context 'with --version' do
+      let(:argv) { ['--version'] }
+      let(:out) { StringIO.new }
+
+      it 'prints the version to the injected stream and exits 0', :aggregate_failures do
+        expect do
+          described_class.execute(out:, err: StringIO.new)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(0) }
+        expect(out.string).to eq("#{Fastererer::VERSION}\n")
+      end
+    end
+
     context 'with a new_speedups mode outside the known set' do
       # An unparsable file named directly is the one scan that never reads the config itself
       let(:argv) { ['user.rb'] }
@@ -572,50 +621,28 @@ describe Fastererer::CLI do
   end
 
   describe '.parse_options' do
-    it 'lists the init command in line with the options for --help' do
-      expect do
-        described_class.parse_options(['--help'])
-      end.to output(/^ {4}init {29}Write a starter/).to_stdout.and raise_error(SystemExit)
-    end
+    let(:out) { StringIO.new }
 
     it 'takes the first non-flag argument as the path' do
-      expect(described_class.parse_options(['lib'])).to include(path: 'lib')
+      expect(described_class.parse_options(['lib'], out:)).to include(path: 'lib')
     end
 
     it 'leaves the path nil when only flags are given' do
-      expect(described_class.parse_options(['--no-color'])[:path]).to be_nil
+      expect(described_class.parse_options(['--no-color'], out:)[:path]).to be_nil
     end
 
     it 'records --format' do
-      expect(described_class.parse_options(['--format', 'json'])).to include(format: 'json')
+      expect(described_class.parse_options(['--format', 'json'], out:)).to include(format: 'json')
     end
 
     it 'records --no-color' do
-      expect(described_class.parse_options(['--no-color'])).to include(no_color: true)
+      expect(described_class.parse_options(['--no-color'], out:)).to include(no_color: true)
     end
 
     it 'rejects an unknown flag' do
       expect do
-        described_class.parse_options(['--nope'])
+        described_class.parse_options(['--nope'], out:)
       end.to raise_error(OptionParser::InvalidOption)
-    end
-
-    it 'prints the version and exits for --version' do
-      expect do
-        described_class.parse_options(['--version'])
-      end.to output("#{Fastererer::VERSION}\n").to_stdout.and raise_error(SystemExit)
-    end
-
-    it 'prints the usage banner and exits for --help' do
-      expect do
-        described_class.parse_options(['--help'])
-      end.to output(/Usage: fastererer/).to_stdout.and raise_error(SystemExit)
-    end
-
-    it 'lists every format for --help' do
-      expect do
-        described_class.parse_options(['--help'])
-      end.to output(/format: text, json, rdjsonl, github/).to_stdout.and raise_error(SystemExit)
     end
   end
 end

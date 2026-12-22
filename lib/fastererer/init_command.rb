@@ -4,6 +4,7 @@ require 'optparse'
 require_relative 'installer'
 require_relative 'usage_error'
 require_relative 'utf8'
+require_relative 'version'
 
 module Fastererer
   class InitCommand
@@ -32,11 +33,17 @@ module Fastererer
         opts.banner = "Usage: fastererer #{NAME} [--force]"
         opts.on('--force', 'Overwrite an existing configuration file') { @force = true }
         opts.on('-h', '--help', 'Show this help') { show_help_and_exit(opts) }
+        opts.on('-v', '--version', 'Show version') { show_version_and_exit }
       end
     end
 
     def show_help_and_exit(opts)
       out.puts opts
+      exit
+    end
+
+    def show_version_and_exit
+      out.puts VERSION
       exit
     end
 

@@ -9,6 +9,11 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ## [Unreleased]
 
+### Fixed
+
+- [#154]: `fastererer init --version` now prints the version and exits 0. It used to print "version
+  unknown" and exit 1, the status that means offenses were found.
+
 ## [2.1.0] - 2026-12-22
 
 ### Added
@@ -335,3 +340,4 @@ First stable release of `fastererer` after the fork.
 [#131]: https://github.com/ExtractableMedia/fastererer/pull/131
 [#133]: https://github.com/ExtractableMedia/fastererer/pull/133
 [#148]: https://github.com/ExtractableMedia/fastererer/pull/148
+[#154]: https://github.com/ExtractableMedia/fastererer/pull/154
