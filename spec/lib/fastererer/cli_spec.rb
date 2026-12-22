@@ -220,8 +220,11 @@ describe Fastererer::CLI do
       let(:err) { StringIO.new }
 
       before do
-        create_file(config_name,
-                    ['speedups:', '  gsub_vs_tr: pending', '  sort_vs_sort_by: pending'])
+        create_file(config_name, <<~YAML)
+          speedups:
+            gsub_vs_tr: pending
+            sort_vs_sort_by: pending
+        YAML
       end
 
       it 'pluralizes the notice' do
@@ -293,6 +296,77 @@ describe Fastererer::CLI do
       end
     end
 
+    context 'with a named directory whose files are all excluded' do
+      let(:argv) { ['vendor'] }
+      let(:out) { StringIO.new }
+      let(:err) { StringIO.new }
+
+      before { create_file('vendor/a.rb', '[].shuffle.first') }
+
+      it 'says on the error stream that nothing was scanned', :aggregate_failures do
+        described_class.execute(out: out, err: err)
+        expect(err.string).to start_with("fastererer: every Ruby file in 'vendor' is excluded")
+        expect(out.string).to eq("0 files inspected, 0 offenses detected\n")
+      end
+    end
+
+    context 'with no path given and every file excluded' do
+      let(:err) { StringIO.new }
+
+      before { create_file('vendor/a.rb', '[].sample') }
+
+      it 'names the directory, the likely causes and the way to scan a file anyway' do
+        described_class.execute(out: StringIO.new, err: err)
+        expect(err.string).to eq(<<~NOTICE)
+          fastererer: every Ruby file in '.' is excluded, so nothing was scanned.
+          Check exclude_paths and the default excludes, or name a file directly to scan it anyway.
+        NOTICE
+      end
+    end
+
+    context 'with an unprintable name for a directory whose files are all excluded' do
+      let(:argv) { ["a\eb"] }
+      let(:err) { StringIO.new }
+
+      before do
+        create_file(config_name, ['exclude_paths:', "  - '**/*.rb'"])
+        create_file("a\eb/user.rb", '[].sample')
+      end
+
+      it 'prints the name escaped' do
+        described_class.execute(out: StringIO.new, err: err)
+        expect(err.string).to include("'a\\x1Bb'")
+      end
+    end
+
+    context 'with a named directory whose files are not all excluded' do
+      let(:argv) { ['app'] }
+      let(:err) { StringIO.new }
+
+      before do
+        create_file(config_name, ['exclude_paths:', "  - 'app/a.rb'"])
+        create_file('app/a.rb', '[].sample')
+        create_file('app/b.rb', '[].sample')
+      end
+
+      it 'prints no notice' do
+        described_class.execute(out: StringIO.new, err: err)
+        expect(err.string).to be_empty
+      end
+    end
+
+    context 'with a named directory holding no Ruby files' do
+      let(:argv) { ['empty'] }
+      let(:err) { StringIO.new }
+
+      before { Dir.mkdir('empty') }
+
+      it 'prints no notice' do
+        described_class.execute(out: StringIO.new, err: err)
+        expect(err.string).to be_empty
+      end
+    end
+
     context 'with a new_speedups mode outside the known set' do
       # An unparsable file named directly is the one scan that never reads the config itself
       let(:argv) { ['user.rb'] }
@@ -305,8 +379,9 @@ describe Fastererer::CLI do
       end
 
       it 'reports the problem without scanning and exits 2', :aggregate_failures do
-        expect { described_class.execute(out: out, err: err) }
-          .to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        expect do
+          described_class.execute(out: out, err: err)
+        end.to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
         expect(out.string).to be_empty
         expect(err.string).to include('new_speedups must be one of')
       end

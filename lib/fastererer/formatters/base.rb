@@ -39,6 +39,13 @@ module Fastererer
                  '`speedups:` to decide one at a time.'
       end
 
+      def output_all_excluded(path)
+        err.puts <<~NOTICE
+          fastererer: every Ruby file in '#{sanitize(path)}' is excluded, so nothing was scanned.
+          Check exclude_paths and the default excludes, or name a file directly to scan it anyway.
+        NOTICE
+      end
+
       private
 
       attr_reader :out, :err

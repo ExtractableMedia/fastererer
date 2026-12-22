@@ -91,8 +91,8 @@ describe Fastererer::Config do
       end
 
       it 'turns it on when the project names it, whatever the mode' do
-        create_file(described_class::FILE_NAME,
-                    ['speedups:', '  gsub_vs_tr: true', 'new_speedups: disable'])
+        project_config = ['speedups:', '  gsub_vs_tr: true', 'new_speedups: disable']
+        create_file(described_class::FILE_NAME, project_config)
         expect(described_class.new.ignored_speedups).to be_empty
       end
     end

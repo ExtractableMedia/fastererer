@@ -3,8 +3,7 @@
 require_relative 'config_loader'
 
 module Fastererer
-  # The defaults shipped with the gem. Deep-frozen because Hash#merge is shallow: an unfrozen
-  # nested hash here would be reachable, and mutable, through every merged copy.
+  # Deep-frozen because Hash#merge is shallow, so a merged copy could mutate the nested defaults
   module DefaultConfig
     PATH = File.expand_path('../../config/default.yml', __dir__)
 

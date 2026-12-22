@@ -38,8 +38,9 @@ This is a command-line tool that parses **untrusted Ruby source**, not a web app
   source today, since Prism does all lexing, so raise ReDoS only when a change adds one.
 - **Filesystem and configuration trust** — Path traversal, glob metacharacters and symlinks when
   resolving target files. `Config` ascends from the working directory to the filesystem root looking
-  for `.fastererer.yml`, so a file outside the project can silently govern a run, and its
-  `exclude_paths` reach `Dir[]` unvalidated, which can mask offenses with no diagnostic.
+  for `.fastererer.yml`, so a file outside the project can silently govern a run. `ConfigLoader`
+  checks each `exclude_paths` entry for type, null bytes and brace combinations, but not for where
+  it points, and a notice appears only when excludes cover every file, so partial masking is silent.
 - **Command and argument injection** — Shelling out with unsanitized paths or arguments
 - **Information exposure** — Environment values, file contents or absolute paths in errors
 - **Output injection** — Paths and Prism error messages come from the scanned checkout, in the
