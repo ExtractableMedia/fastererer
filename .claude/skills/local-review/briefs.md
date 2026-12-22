@@ -54,8 +54,12 @@ This is a command-line tool that parses **untrusted Ruby source**, not a web app
   That holds outside the formatters too: any class that prints one includes `Sanitizer`, as
   `ConfigReport` and `Installer` do. In the JSON formats, `ascii_only` escapes everything outside
   ASCII, which leaves only DEL raw. `escape_hash_markers` then escapes the `#` markers, so every
-  generated document or record must pass through it. `JSON` raises on invalid UTF-8, so any new
-  scanned value in a document needs `Utf8.convert`, as `Finding.from` does for the path.
+  document or record a formatter generates must pass through it. The MCP tools skip it, since their
+  output goes to a client and not a CI log. `JSON` raises on invalid UTF-8, so any new scanned value
+  in a document needs `Utf8.convert`, as `Finding.from` does for the path.
+- **MCP server** — The client names the `path` to scan, so a pipe or device must be refused before
+  it is read. Stdout carries the protocol, so diagnostics go to stderr. Error text passes through
+  `error_text`, which sanitizes and shortens it.
 - **Supply chain** — `rubygems_mfa_required`, locked versions, no unexpected runtime dependency, and
   workflow changes that widen a token's permissions or unpin an action
 
