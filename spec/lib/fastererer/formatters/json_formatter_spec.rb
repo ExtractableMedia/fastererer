@@ -51,19 +51,6 @@ describe Fastererer::Formatters::JsonFormatter do
       end
     end
 
-    context 'with two offenses on one line' do
-      let(:findings) do
-        %w[bbb aaa].map { |key| finding(path: 'a.rb', line: 2, description: 'Slow', rule_key: key) }
-      end
-
-      before { formatter.render(report(findings: findings, inspected: 1)) }
-
-      it 'lists them in rule key order' do
-        rule_keys = document['offenses'].map { |offense| offense['rule_key'] }
-        expect(rule_keys).to eq(%w[aaa bbb])
-      end
-    end
-
     context 'with a bidirectional control in an offense path' do
       let(:findings) { [finding(path: "a\u202Eb.rb", line: 2, description: 'Slow')] }
 

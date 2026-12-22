@@ -2,6 +2,7 @@
 
 require 'json'
 require_relative 'base'
+require_relative '../report_document'
 require_relative '../version'
 
 module Fastererer
@@ -18,34 +19,8 @@ module Fastererer
       def document(report)
         {
           'metadata' => { 'fastererer_version' => Fastererer::VERSION },
-          'summary' => summary(report),
-          'offenses' => offenses(report)
+          **ReportDocument.new(report).to_h
         }
-      end
-
-      def summary(report)
-        {
-          'offense_count' => report.offenses_detected_count,
-          'inspected_file_count' => report.files_inspected_count,
-          'unparsable_file_count' => report.unparsable_files.count
-        }
-      end
-
-      def offenses(report)
-        sorted_findings(report).map do |finding|
-          {
-            'path' => finding.path,
-            'line' => finding.line,
-            'rule' => finding.rule_name,
-            'rule_key' => finding.rule_key,
-            'message' => finding.description,
-            'url' => finding.url
-          }
-        end
-      end
-
-      def sorted_findings(report)
-        report.findings.sort_by { |finding| [finding.path, finding.line, finding.rule_key] }
       end
     end
   end
