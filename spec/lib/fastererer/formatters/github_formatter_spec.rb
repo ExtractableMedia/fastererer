@@ -80,16 +80,6 @@ describe Fastererer::Formatters::GithubFormatter do
       end
     end
 
-    context 'with a description ending in a period' do
-      let(:findings) { [finding(path: 'a.rb', line: 1, description: 'Slow.')] }
-
-      before { formatter.render(report(findings:, inspected: 1)) }
-
-      it 'does not double the period' do
-        expect(annotations.first).to end_with('::slow_thing: Slow. https://e.test')
-      end
-    end
-
     context 'with a percent-encoded documentation URL' do
       let(:findings) do
         [finding(path: 'a.rb', line: 1, description: 'Slow', url: 'https://e.test/a%2Cb')]

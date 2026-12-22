@@ -23,9 +23,7 @@ module Fastererer
 
       # sanitize has already escaped the control characters, leaving the percent itself
       def message(finding)
-        description = finding.description.delete_suffix('.')
-
-        sanitize("#{finding.rule_key}: #{description}. #{finding.url}").gsub('%', '%25')
+        sanitize("#{finding.rule_key}: #{finding.description}. #{finding.url}").gsub('%', '%25')
       end
 
       # A comma or colon would end the value, and one pass never re-encodes the percent it emits
