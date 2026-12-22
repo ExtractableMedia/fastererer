@@ -1,0 +1,21 @@
+name: Check annotation link
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  annotate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Run fastererer
+        run: bundle exec exe/fastererer -f github annotation_sample.rb || [ $? -eq 1 ]
