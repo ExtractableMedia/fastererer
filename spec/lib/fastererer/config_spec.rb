@@ -11,6 +11,7 @@ describe Fastererer::Config do
 
   describe '#ignored_speedups' do
     include_context 'isolated environment'
+    include_context 'with no shipped speedup held back'
 
     context 'with a speedup the project file switches off' do
       before { create_file(described_class::FILE_NAME, ['speedups:', '  gsub_vs_tr: false']) }
@@ -44,11 +45,11 @@ describe Fastererer::Config do
       end
     end
 
-    context 'with a non-boolean speedup value' do
-      before { create_file(described_class::FILE_NAME, ['speedups:', '  gsub_vs_tr: yes please']) }
+    context 'with a speedup key written as a symbol' do
+      before { create_file(described_class::FILE_NAME, ['speedups:', '  :gsub_vs_tr: false']) }
 
-      it 'leaves it enabled, because only false switches a speedup off' do
-        expect(described_class.new.ignored_speedups).not_to include(:gsub_vs_tr)
+      it 'ignores it' do
+        expect(described_class.new.ignored_speedups).to contain_exactly(:gsub_vs_tr)
       end
     end
 
@@ -81,10 +82,25 @@ describe Fastererer::Config do
         expect(described_class.new.ignored_speedups).to contain_exactly(:gsub_vs_tr)
       end
     end
+
+    context 'with a speedup the shipped defaults hold back' do
+      include_context 'with a shipped speedup held back'
+
+      it 'holds it back' do
+        expect(described_class.new.ignored_speedups).to contain_exactly(:gsub_vs_tr)
+      end
+
+      it 'turns it on when the project names it, whatever the mode' do
+        create_file(described_class::FILE_NAME,
+                    ['speedups:', '  gsub_vs_tr: true', 'new_speedups: disable'])
+        expect(described_class.new.ignored_speedups).to be_empty
+      end
+    end
   end
 
   describe '#pending_speedups' do
     include_context 'isolated environment'
+    include_context 'with no shipped speedup held back'
 
     context 'with nothing marked pending' do
       it 'is empty' do
@@ -131,15 +147,6 @@ describe Fastererer::Config do
 
       it 'treats it as a synonym for warn, for anyone arriving from RuboCop' do
         expect(described_class.new.new_speedups_mode).to eq(:warn)
-      end
-    end
-
-    context 'with a mode outside the known set' do
-      before { create_file(described_class::FILE_NAME, ['new_speedups: sometimes']) }
-
-      it 'raises' do
-        config = described_class.new
-        expect { config.new_speedups_mode }.to raise_error(Fastererer::ConfigError, /new_speedups/)
       end
     end
   end
@@ -232,10 +239,6 @@ describe Fastererer::Config do
     end
 
     context 'with a config that cannot be loaded' do
-      include FileHelper
-
-      include_context 'isolated environment'
-
       let(:location) { File.join(Dir.pwd, described_class::FILE_NAME) }
 
       before { allow(YAML).to receive(:safe_load_file).and_call_original }
@@ -260,17 +263,15 @@ describe Fastererer::Config do
       [LoadError, SystemStackError].each do |error_class|
         it "names the file and the problem for a #{error_class}" do
           create_file(described_class::FILE_NAME)
-          allow(YAML).to receive(:safe_load_file).with(location).and_raise(error_class, 'boom')
-          expect do
-            described_class.new.file
-          end.to raise_error(Fastererer::ConfigError, "Cannot load #{location}: boom")
+          allow(YAML).to receive(:safe_load_file).with(location, any_args)
+                                                 .and_raise(error_class, 'boom')
+          message = "Cannot load #{location}: boom"
+          expect { described_class.new.file }.to raise_error(Fastererer::ConfigError, message)
         end
       end
     end
 
     context 'when the config is a directory' do
-      include_context 'isolated environment'
-
       let(:location) { File.join(Dir.pwd, described_class::FILE_NAME) }
 
       before { Dir.mkdir(described_class::FILE_NAME) }
@@ -283,18 +284,15 @@ describe Fastererer::Config do
     end
 
     context 'when the path and the problem are in different encodings' do
-      include FileHelper
-
-      include_context 'isolated environment'
-
       let(:directory) { File.expand_path('é') }
 
       before do
         locale_directory = directory.encode(Encoding::Windows_1252)
-        create_file("#{locale_directory}/.fastererer.yml")
+        location = "#{locale_directory}/.fastererer.yml"
+        create_file(location)
         allow(Dir).to receive(:pwd).and_return(locale_directory)
         allow(YAML).to receive(:safe_load_file).and_call_original
-        allow(YAML).to receive(:safe_load_file).with("#{locale_directory}/.fastererer.yml")
+        allow(YAML).to receive(:safe_load_file).with(location, any_args)
                                                .and_raise(ArgumentError, 'Fé'.encode('ISO-8859-1'))
       end
 
@@ -318,8 +316,6 @@ describe Fastererer::Config do
     end
 
     context 'with a working directory outside ASCII' do
-      include FileHelper
-
       include_context 'isolated environment'
 
       it 'returns a UTF-8 path when the directory is tagged as binary' do

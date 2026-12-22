@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
 require 'pathname'
-require_relative 'utf8'
-
 require_relative 'config_loader'
 require_relative 'default_config'
+require_relative 'utf8'
 
 module Fastererer
   class Config
@@ -12,10 +11,7 @@ module Fastererer
     SPEEDUPS_KEY      = ConfigLoader::SPEEDUPS_KEY
     EXCLUDE_PATHS_KEY = ConfigLoader::EXCLUDE_PATHS_KEY
     NEW_SPEEDUPS_KEY  = ConfigLoader::NEW_SPEEDUPS_KEY
-    PENDING           = 'pending'
-
-    # `pending` is accepted as a synonym for `warn`, for anyone arriving from RuboCop's NewCops
-    MODES = { 'enable' => :enable, 'warn' => :warn, PENDING => :warn, 'disable' => :disable }.freeze
+    PENDING           = ConfigLoader::PENDING
 
     def ignored_speedups
       @ignored_speedups ||=
@@ -28,10 +24,7 @@ module Fastererer
     end
 
     def new_speedups_mode
-      @new_speedups_mode ||= MODES.fetch(file[NEW_SPEEDUPS_KEY]) do |mode|
-        raise ConfigError,
-              "new_speedups must be one of #{MODES.keys.join(', ')}, not #{mode.inspect}"
-      end
+      @new_speedups_mode ||= ConfigLoader::MODES.fetch(file[NEW_SPEEDUPS_KEY])
     end
 
     def ignored_files
@@ -56,9 +49,7 @@ module Fastererer
     private
 
     def enabled?(value)
-      return new_speedups_mode == :enable if value == PENDING
-
-      value != false
+      value == PENDING ? new_speedups_mode == :enable : value
     end
 
     # Split as bytes because ascend can raise, but macOS needs the encoding back to open the path

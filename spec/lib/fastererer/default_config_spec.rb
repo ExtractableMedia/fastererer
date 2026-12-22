@@ -6,7 +6,7 @@ describe Fastererer::DefaultConfig do
   describe '.load' do
     let(:defaults) { described_class.load }
 
-    it 'enables every speedup the rule catalog knows about' do
+    it 'lists every speedup the rule catalog knows about' do
       expect(defaults['speedups'].keys).to match_array(Fastererer::RuleCatalog.all.keys)
     end
 

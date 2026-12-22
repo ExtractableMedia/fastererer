@@ -24,7 +24,7 @@ describe Fastererer::ConfigLoader do
     context 'with a new_speedups mode' do
       before { create_file(path, ['new_speedups: enable']) }
 
-      it 'keeps the mode alongside the empty sections' do
+      it 'keeps the mode' do
         expect(described_class.load(path)['new_speedups']).to eq('enable')
       end
     end
@@ -61,10 +61,90 @@ describe Fastererer::ConfigLoader do
       end
     end
 
+    context 'with a speedup key written as a symbol' do
+      before { create_file(path, ['speedups:', '  :gsub_vs_tr: false']) }
+
+      it 'returns the key as text' do
+        expect(described_class.load(path)['speedups']).to eq('gsub_vs_tr' => false)
+      end
+    end
+
+    context 'with a speedup key that YAML does not read as text' do
+      before { create_file(path, ['speedups:', '  1: false']) }
+
+      it 'returns the key as text' do
+        expect(described_class.load(path)['speedups']).to eq('1' => false)
+      end
+    end
+
+    context 'with each supported speedup value' do
+      before { create_file(path, ['speedups:', '  a: true', '  b: false', '  c: pending']) }
+
+      it 'keeps the values' do
+        speedups = described_class.load(path)['speedups']
+        expect(speedups).to eq('a' => true, 'b' => false, 'c' => 'pending')
+      end
+    end
+
+    ['disable', "'false'", '0', '[]'].each do |value|
+      context "with a speedup set to #{value}" do
+        before { create_file(path, ['speedups:', "  gsub_vs_tr: #{value}"]) }
+
+        it 'names the speedup and the supported values' do
+          expect do
+            described_class.load(path)
+          end.to raise_error(Fastererer::ConfigError, /gsub_vs_tr must be true, false or pending/)
+        end
+      end
+    end
+
+    context 'with an unsupported speedup value under a key that is not valid UTF-8' do
+      before { create_file(path, ['speedups:', '  !binary "/w==": é']) }
+
+      it 'reports both in UTF-8' do
+        expect { described_class.load(path) }
+          .to raise_error(Fastererer::ConfigError, /\uFFFD must be true, false or pending, not "é"/)
+      end
+    end
+
+    context 'with an exclude_paths entry carrying no value' do
+      before { create_file(path, ['exclude_paths:', '  -', "  - 'a'"]) }
+
+      it 'drops the entry' do
+        expect(described_class.load(path)['exclude_paths']).to eq(['a'])
+      end
+    end
+
+    {
+      'a number' => %w[123 123],
+      'a mapping' => ['db/schema.rb: generated', 'db/schema.rb'],
+      'text holding a NUL' => ['"a\0b"', '"a\u0000b"']
+    }.each do |description, (entry, shown)|
+      context "with an exclude_paths entry that is #{description}" do
+        before { create_file(path, ['exclude_paths:', "  - #{entry}"]) }
+
+        it 'reports that the entry must be a path' do
+          problem = /entry must be a path, not .*#{Regexp.escape(shown)}/
+          expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, problem)
+        end
+      end
+    end
+
+    context 'with a new_speedups mode outside the known set' do
+      before { create_file(path, ['new_speedups: sometimes']) }
+
+      it 'names the file, the known modes and the value' do
+        problem = 'new_speedups must be one of enable, warn, pending, disable, not "sometimes"'
+        expect do
+          described_class.load(path)
+        end.to raise_error(Fastererer::ConfigError, "Cannot load #{path}: #{problem}")
+      end
+    end
+
     context 'with a file that is not a mapping' do
       before { create_file(path, ['- one', '- two']) }
 
-      it 'raises' do
+      it 'reports that the top level must be a mapping' do
         expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, /mapping/)
       end
     end
@@ -72,7 +152,7 @@ describe Fastererer::ConfigLoader do
     context 'with a speedups section that is not a mapping' do
       before { create_file(path, ['speedups:', '  - gsub_vs_tr']) }
 
-      it 'raises' do
+      it 'reports that the section must be a mapping' do
         expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, /speedups/)
       end
     end
@@ -80,13 +160,54 @@ describe Fastererer::ConfigLoader do
     context 'with an exclude_paths section that is not a list' do
       before { create_file(path, ['exclude_paths: tmp/*.rb']) }
 
-      it 'raises' do
+      it 'reports that the section must be a list' do
         expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, /list/)
       end
     end
 
+    context 'with an exclude_paths entry at the limit of brace combinations' do
+      let(:pattern) { "{#{(1..1000).to_a.join(',')}}.rb" }
+
+      before { create_file(path, ['exclude_paths:', "  - '#{pattern}'"]) }
+
+      it 'keeps the entry' do
+        expect(described_class.load(path)['exclude_paths']).to eq([pattern])
+      end
+    end
+
+    context 'with an exclude_paths entry over the limit of brace combinations' do
+      before { create_file(path, ['exclude_paths:', "  - '#{'{a,b}' * 10}.rb'"]) }
+
+      it 'reports the limit and the entry' do
+        expect do
+          described_class.load(path)
+        end.to raise_error(Fastererer::ConfigError, /more than 1000 brace combinations: \{a,b\}/)
+      end
+    end
+
+    context 'with a path that is not a regular file' do
+      before { File.symlink(File::NULL, path) }
+
+      it 'reports that the path is not a regular file' do
+        expect do
+          described_class.load(path)
+        end.to raise_error(Fastererer::ConfigError, "Cannot load #{path}: not a regular file")
+      end
+    end
+
+    context 'with a symlink to a regular file' do
+      before do
+        create_file('shared.yml', ['new_speedups: enable'])
+        File.symlink('shared.yml', path)
+      end
+
+      it 'loads the file it points to' do
+        expect(described_class.load(path)['new_speedups']).to eq('enable')
+      end
+    end
+
     context 'with no file at the given path' do
-      it 'raises' do
+      it 'reports that the file does not exist' do
         expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, /No such/)
       end
     end
@@ -94,16 +215,16 @@ describe Fastererer::ConfigLoader do
     context 'with invalid YAML' do
       before { create_file(path, ['speedups: [unclosed']) }
 
-      it 'raises' do
+      it 'reports where the syntax error is' do
         expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, /column 11/)
       end
     end
 
     context 'with a YAML type outside the safe set' do
-      before { create_file(path, [':speedups: 1']) }
+      before { create_file(path, ['speedups: 2026-01-01']) }
 
-      it 'raises' do
-        expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, /Symbol/)
+      it 'reports the type' do
+        expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, /Date/)
       end
     end
   end

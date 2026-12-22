@@ -9,6 +9,8 @@ describe Fastererer::CLI do
   include_context 'isolated environment'
 
   describe '.execute' do
+    include_context 'with no shipped speedup held back'
+
     before { stub_const('ARGV', argv) }
 
     let(:argv) { [] }
@@ -205,7 +207,7 @@ describe Fastererer::CLI do
 
       it 'points at both ways to resolve it' do
         described_class.execute(out: out, err: err)
-        expect(err.string).to include('Set new_speedups to `enable`')
+        expect(err.string).to include('Set new_speedups to `enable`', 'under `speedups:`')
       end
 
       it 'keeps the notice off the output stream' do
@@ -254,14 +256,58 @@ describe Fastererer::CLI do
       end
     end
 
-    context 'with an unreadable configuration' do
+    context 'with a speedup the shipped defaults hold back' do
+      include_context 'with a shipped speedup held back'
+
+      let(:out) { StringIO.new }
+
+      before { create_file('user.rb', "'a'.gsub('b', 'c')") }
+
+      it 'reports no offense and does not exit', :aggregate_failures do
+        expect { described_class.execute(out: out, err: StringIO.new) }.not_to raise_error
+        expect(out.string).to include('1 file inspected, 0 offenses detected')
+      end
+    end
+
+    context 'with unprintable text in a held-back speedup' do
       let(:err) { StringIO.new }
 
-      before { create_file(config_name, ['new_speedups: sometimes']) }
+      before { create_file(config_name, ['speedups:', '  "a\eb\nc": pending']) }
 
-      it 'reports the problem and exits with the usage status', :aggregate_failures do
-        expect { described_class.execute(err: err) }
+      it 'prints the text escaped' do
+        described_class.execute(out: StringIO.new, err: err)
+        expect(err.string).to include('held back: a\x1Bb\x0Ac.')
+      end
+    end
+
+    context 'with held-back speedups in different encodings' do
+      let(:err) { StringIO.new }
+
+      before do
+        create_file(config_name, ['speedups:', '  é: pending', '  !binary "/w==": pending'])
+      end
+
+      it 'names both in UTF-8' do
+        described_class.execute(out: StringIO.new, err: err)
+        expect(err.string).to include("held back: é, \uFFFD.")
+      end
+    end
+
+    context 'with a new_speedups mode outside the known set' do
+      # An unparsable file named directly is the one scan that never reads the config itself
+      let(:argv) { ['user.rb'] }
+      let(:out) { StringIO.new }
+      let(:err) { StringIO.new }
+
+      before do
+        create_file(config_name, ['new_speedups: sometimes'])
+        create_file('user.rb', 'def')
+      end
+
+      it 'reports the problem without scanning and exits 2', :aggregate_failures do
+        expect { described_class.execute(out: out, err: err) }
           .to raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        expect(out.string).to be_empty
         expect(err.string).to include('new_speedups must be one of')
       end
     end

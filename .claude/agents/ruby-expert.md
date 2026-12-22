@@ -105,13 +105,16 @@ Your primary responsibilities:
   `config/locales/en.yml` — `RuleCatalog` validates that the URL is `https://` and that both fields
   are printable, and `Offense.new` raises `UnknownRuleError` without it; (2) call
   `add_offense(:<key>)` from a scanner, which the `Offensive` mixin turns into an `Offense` at
-  `element.location.start_line`; (3) reach it from an `AnalyzerVisitor#visit_*` hook. `RuleName`
-  derives the displayed `Performance/PascalCase` name from the key — there is no separate registry.
+  `element.location.start_line`; (3) reach it from an `AnalyzerVisitor#visit_*` hook; (4) add the
+  key to `config/default.yml` as `pending`, never `true`, and to the "Available speedups" list in
+  `README.md`, as `CONTRIBUTING.md` describes. `RuleName` derives the displayed
+  `Performance/PascalCase` name from the key — there is no separate registry.
 - Offense modeling — what an `Offense` carries, how `OffenseCollector` aggregates, deterministic
   ordering of results
-- Configuration surface — every check runs by default and is opted *out* by setting its key to
-  `false` in `.fastererer.yml`, found by ascending from the working directory; `exclude_paths` takes
-  globs, and `config/locales/` holds rule descriptions rather than opt-outs
+- Configuration surface — `config/default.yml` turns every established check on and holds a newly
+  added one back as `pending`. A project opts *out* by setting a key to `false` in
+  `.fastererer.yml`, found by ascending from the working directory; `exclude_paths` takes globs, and
+  `config/locales/` holds rule descriptions rather than opt-outs
 - Treat `.fastererer.yml` as untrusted input: a scanned checkout can supply its own, so config
   values that reach `Dir[]` or the file system are attacker-influenced, and the YAML must be loaded
   with safe semantics

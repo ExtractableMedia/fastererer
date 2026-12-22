@@ -56,12 +56,14 @@ bundle exec exe/fastererer path/to/file.rb
 
 ## Adding a Speedup
 
-A new speedup ships **held back**, so that upgrading fastererer cannot turn someone's green build
-red on its own:
+A new speedup ships **held back**, so that the release that adds it cannot turn someone's green
+build red:
 
-1. Add it to `config/default.yml` with the value `pending`, not `true`.
-2. Flip it to `true` in the next minor release. Under SemVer for 0.x the minor is the breaking
-   slot, so that is where a change to what counts as an offense belongs.
+1. Add its description and URL under `en.fastererer.rules` in `config/locales/en.yml`.
+2. Add it to `config/default.yml` with the value `pending`, not `true`.
+3. Add it to the "Available speedups" list in `README.md`.
+4. Flip it to `true` in the next minor release. Say so in `CHANGELOG.md`, because that release can
+   report offenses in code that passed before.
 
 Leaving speedups on `pending` indefinitely is what turns the held-back notice into noise everyone
 learns to ignore, so the flip is not optional.
