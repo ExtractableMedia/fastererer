@@ -31,5 +31,13 @@ describe Fastererer::Finding do
         expect(finding.path).to eq('app/ba�d.rb')
       end
     end
+
+    context 'with a UTF-8 path tagged as binary' do
+      let(:path) { 'app/café.rb'.b }
+
+      it 'keeps it readable and safe to serialize' do
+        expect(finding.path).to eq('app/café.rb')
+      end
+    end
   end
 end

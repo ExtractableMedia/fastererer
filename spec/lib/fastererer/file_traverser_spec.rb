@@ -452,6 +452,47 @@ describe Fastererer::FileTraverser do
     end
   end
 
+  describe 'names outside ASCII' do
+    context 'with a directory argument tagged as binary, as in an ASCII locale' do
+      before { create_file('café/naïve.rb') }
+
+      it 'lists a non-ASCII file inside it' do
+        expect(described_class.new('café'.b).scannable_files).to eq(['café/naïve.rb'])
+      end
+    end
+
+    context 'with an ASCII directory argument in an encoding other than UTF-8' do
+      before { create_file('lib/café.rb') }
+
+      it 'keeps the encoding of the names inside it' do
+        directory = 'lib'.encode(Encoding::ISO_8859_1)
+        expect(described_class.new(directory).scannable_files).to eq(['lib/café.rb'])
+      end
+    end
+
+    context 'with an ignored file argument tagged as binary' do
+      before do
+        create_file(Fastererer::FileTraverser::CONFIG_FILE_NAME, "exclude_paths:\n  - 'café.rb'")
+        create_file('café.rb')
+      end
+
+      it 'leaves the file out' do
+        expect(described_class.new('café.rb'.b).scannable_files).to eq([])
+      end
+    end
+
+    context 'with a file name that is not valid UTF-8' do
+      before do
+        allow(Dir).to receive(:glob).and_call_original
+        allow(Dir).to receive(:glob).with('**/*.rb', base: '.').and_return(["a\xFF.rb"])
+      end
+
+      it 'lists the name with its bytes unchanged, so the file can be opened' do
+        expect(described_class.new('.').scannable_files).to eq(["a\xFF.rb"])
+      end
+    end
+  end
+
   describe 'non-existent path' do
     let(:out) { StringIO.new }
     let(:err) { StringIO.new }
@@ -533,6 +574,24 @@ describe Fastererer::FileTraverser do
 
       error = file_traverser.parse_error_paths.first
       expect(error).to have_attributes(error_class: Encoding::CompatibilityError)
+    end
+  end
+
+  describe Fastererer::ErrorData do
+    describe '#to_s' do
+      let(:joined_error) { 'café.rb - Fastererer::ParseError - éé: no such local variable' }
+      let(:message) { 'éé: no such local variable' }
+
+      it 'joins a path to a message in another encoding' do
+        latin_message = message.encode(Encoding::ISO_8859_1)
+        error_data = described_class.new('café.rb', Fastererer::ParseError, latin_message)
+        expect(error_data.to_s).to eq(joined_error)
+      end
+
+      it 'joins a path tagged as binary to a non-ASCII message' do
+        error_data = described_class.new('café.rb'.b, Fastererer::ParseError, message)
+        expect(error_data.to_s).to eq(joined_error)
+      end
     end
   end
 end

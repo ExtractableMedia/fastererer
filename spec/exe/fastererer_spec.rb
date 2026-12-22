@@ -110,7 +110,43 @@ describe 'Fastererer CLI' do
     end
   end
 
+  describe 'names and parse errors outside UTF-8' do
+    # The invalid pattern makes Prism quote the bytes in its message
+    before do
+      File.binwrite('euc_tw.rb', "# encoding: EUC-TW\ncase 1\nin ^\xA4\xA4\n  1\nend\n")
+      File.binwrite('café.rb', "# encoding: ISO-8859-1\ncase 1\nin ^\xE9\xE9\n  1\nend\n")
+      create_file('piñata/señor.rb', '[].shuffle.first')
+    end
+
+    %w[text json rdjsonl].each do |format|
+      it "reports every file as #{format}", :aggregate_failures do
+        stdout, stderr = capture_utf8('-f', format)
+        expect(stderr).to include('euc_tw.rb - ', 'café.rb - ', 'éé: no such local variable')
+        expect(stdout).to match(%r{pi(ñ|\\u00f1)ata/se(ñ|\\u00f1)or\.rb})
+      end
+
+      # Only a path given as an argument takes the locale's encoding on macOS
+      it "reports an offense in an ASCII locale as #{format}", :aggregate_failures do
+        stdout, stderr = capture_utf8('-f', format, 'piñata', locale: 'C')
+        expect(stdout).to match(%r{pi(ñ|\\u00f1)ata/se(ñ|\\u00f1)or\.rb})
+        expect(stderr).to be_empty
+      end
+
+      it "reports a parse error in an ASCII locale as #{format}" do
+        _, stderr = capture_utf8('-f', format, 'café.rb', locale: 'C')
+        expect(stderr).to include('café.rb - ', 'éé: no such local variable')
+      end
+    end
+  end
+
   private
+
+  def capture_utf8(*arguments, locale: nil)
+    environment = locale ? { 'LC_ALL' => locale } : {}
+    Open3.capture3(environment, fasterer_bin, *arguments).first(2).map do |output|
+      output.force_encoding(Encoding::UTF_8)
+    end
+  end
 
   def fasterer_bin
     File.expand_path('../../exe/fastererer', __dir__)

@@ -37,6 +37,10 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
   output and diagnostics, as other control characters already were. Such a name could display as a
   different one or send control codes to the terminal. `--format json` and `--format rdjsonl` now
   write every non-ASCII character as a `\u` escape, which parses to the same value.
+- [#131]: A run no longer stops with a backtrace when a scanned directory holds a file name that is
+  not valid UTF-8, when a file with a non-ASCII name has a syntax error and is not in UTF-8, or when
+  non-ASCII names are scanned in an ASCII locale such as `LC_ALL=C`. `exclude_paths` also applies to
+  such names in that locale.
 
 ## [1.1.0] - 2026-09-04
 
