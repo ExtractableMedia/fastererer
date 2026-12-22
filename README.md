@@ -49,8 +49,8 @@ bundle exec fastererer app/models
 bundle exec fastererer app/models/post.rb
 ```
 
-Fastererer exits with status `1` when offenses are found and `2` when the path it was given does not
-exist, making it suitable for CI. See [Exit codes](#exit-codes).
+Fastererer exits with status `1` when offenses are found and `2` when it cannot scan, such as when
+the path it was given does not exist, making it suitable for CI. See [Exit codes](#exit-codes).
 
 ## Example output
 
@@ -176,11 +176,11 @@ step:
 | ------ | ------- |
 | `0` | The scan completed and no offenses were found |
 | `1` | The scan completed and offenses were found |
-| `2` | Usage error — an unknown flag or format, or a path that does not exist, so nothing was scanned |
+| `2` | Usage error — an unknown flag or format, a path that does not exist or a `.fastererer.yml` that cannot be loaded, so nothing was scanned |
 
 Status `2` is kept distinct from `1` so a wrapper script can tell "the tool ran and found problems"
-from "you invoked me wrong". A renamed directory, a mistyped flag or an unknown `--format` value
-fails the build instead of reporting a clean scan.
+from "you invoked me wrong". A renamed directory, a mistyped flag, an unknown `--format` value or a
+broken `.fastererer.yml` fails the build instead of reporting a clean scan.
 
 ### Inline PR comments with reviewdog
 
@@ -197,6 +197,9 @@ which is what reviewdog does by default. Findings outside the diff cannot be pos
 review comments — GitHub's review API does not allow it — so reviewdog falls back to check
 annotations for those. `-name=fastererer` attributes the comments, since the rdjsonl record carries
 no tool name of its own. `-reporter=github-pr-review` needs `pull-requests: write`.
+
+A pipeline returns the status of its last command, so run it with `set -o pipefail` in Bash.
+Otherwise a scan that could not run, such as one with a broken `.fastererer.yml`, passes silently.
 
 Run fastererer from the repository root and let the path default to `.`. reviewdog matches findings
 against the pull request by repository-relative path, so passing an absolute directory emits

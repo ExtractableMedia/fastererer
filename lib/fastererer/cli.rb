@@ -4,7 +4,6 @@ require 'optparse'
 require_relative 'file_traverser'
 require_relative 'formatters'
 require_relative 'painter'
-require_relative 'utf8'
 require_relative 'version'
 
 module Fastererer
@@ -15,14 +14,24 @@ module Fastererer
     def self.execute(out: $stdout, err: $stderr)
       options = parse_options(matchable_arguments)
       formatter = Formatters.fetch(options[:format] || 'text').new(out:, err:)
-    rescue UnknownFormatError, OptionParser::ParseError => e
-      err.puts(Utf8.convert(e.message))
+    rescue UnknownFormatError => e
+      Formatters::Base.new(out:, err:).output_error(e)
+      exit USAGE_ERROR_STATUS
+    rescue OptionParser::ParseError => e
+      Formatters::Base.new(out:, err:).output_option_error(e)
       exit USAGE_ERROR_STATUS
     else
+      scan(options, formatter)
+    end
+
+    def self.scan(options, formatter)
       Painter.disable! if options[:no_color]
       file_traverser = FileTraverser.new(options[:path], formatter:)
       file_traverser.traverse
       exit_with_status_for(file_traverser)
+    rescue ConfigError => e
+      formatter.output_error(e)
+      exit USAGE_ERROR_STATUS
     end
 
     def self.exit_with_status_for(file_traverser)

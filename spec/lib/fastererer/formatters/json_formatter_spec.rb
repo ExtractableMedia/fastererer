@@ -109,9 +109,9 @@ describe Fastererer::Formatters::JsonFormatter do
     end
 
     context 'with the first and last character of each escaped range in a diagnostic path' do
-      let(:edges) { "\u{0 8 A 1F 7F 9F 61C 200E 200F 202A 202E 2066 2069}" }
+      let(:edges) { "\u{0 8 A 1F 7F 9F 61C 200E 200F 2028 202E 2066 2069}" }
       let(:escaped_edges) do
-        '\\x00\\x08\\x0A\\x1F\\x7F\\u009F\\u061C\\u200E\\u200F\\u202A\\u202E\\u2066\\u2069'
+        '\\x00\\x08\\x0A\\x1F\\x7F\\u009F\\u061C\\u200E\\u200F\\u2028\\u202E\\u2066\\u2069'
       end
 
       before { formatter.render(report(missing: edges)) }
@@ -122,7 +122,7 @@ describe Fastererer::Formatters::JsonFormatter do
     end
 
     context 'with the neighbors of each escaped range in a diagnostic path' do
-      let(:neighbors) { "\t ~\u00A0\u061B\u200D\u2010\u2029\u202F\u2065\u206A" }
+      let(:neighbors) { "\t ~\u00A0\u061B\u200D\u2010\u2027\u202F\u2065\u206A" }
 
       before { formatter.render(report(missing: neighbors)) }
 

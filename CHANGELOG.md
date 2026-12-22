@@ -33,6 +33,10 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
   parameter, such as `{ |first,| first.to_s }`, or with a required parameter after an optional one.
   Following the advice there could silently change the result, because `&:to_s` always acts on the
   whole value.
+- [#128]: A `.fastererer.yml` that cannot be loaded now prints one line to stderr naming the file
+  and the problem, and exits `2` instead of `1`. It used to end in a Ruby backtrace. This covers
+  invalid YAML, unsupported tags and aliases, a file that cannot be read and a top level that is not
+  a mapping. Nothing is written to stdout in any output format.
 - [#131]: File names holding C1 control characters or bidirectional controls are now escaped in text
   output and diagnostics, as other control characters already were. Such a name could display as a
   different one or send control codes to the terminal. `--format json` and `--format rdjsonl` now
@@ -42,6 +46,8 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
   UTF-8, or when non-ASCII names are scanned in an ASCII locale such as `LC_ALL=C`. `exclude_paths`
   also applies to such names in that locale. Output is always UTF-8, even when Ruby runs with an
   internal encoding set, as `-U` does.
+- [#133]: An unknown option is now printed with its control characters escaped, as file names
+  already are. Unicode line and paragraph separators are escaped as well, there and in file names.
 
 ## [1.1.0] - 2026-09-04
 
@@ -246,4 +252,6 @@ First stable release of `fastererer` after the fork.
 [#124]: https://github.com/ExtractableMedia/fastererer/issues/124
 [#125]: https://github.com/ExtractableMedia/fastererer/issues/125
 [#127]: https://github.com/ExtractableMedia/fastererer/pull/127
+[#128]: https://github.com/ExtractableMedia/fastererer/issues/128
 [#131]: https://github.com/ExtractableMedia/fastererer/pull/131
+[#133]: https://github.com/ExtractableMedia/fastererer/pull/133

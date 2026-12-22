@@ -91,4 +91,15 @@ describe Fastererer::Formatters::TextFormatter do
       end
     end
   end
+
+  describe '#output_error' do
+    context 'when color is on' do
+      before { allow(Fastererer::Painter).to receive(:colorize?).and_return(true) }
+
+      it 'prints the escaped message in red on stderr' do
+        formatter.output_error(StandardError.new("no\e"))
+        expect(err.string).to eq("\e[31mno\\x1B\e[0m\n")
+      end
+    end
+  end
 end
