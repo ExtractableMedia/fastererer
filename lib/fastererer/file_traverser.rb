@@ -42,6 +42,10 @@ module Fastererer
       @path_missing = !@path.exist?
     end
 
+    def special_file?(path = @path)
+      File.exist?(path) && !File.file?(path) && !File.directory?(path)
+    end
+
     # A file named on the command line is scanned even when exclude_paths matches it
     def scannable_files
       @scannable_files ||= @path.directory? ? all_files - ignored_files : all_files
@@ -70,13 +74,20 @@ module Fastererer
       scannable_files.each { |ruby_file| scan_file(ruby_file) }
     end
 
+    # Reading a pipe or device can block forever, or consume the MCP server's own input
     def scan_file(path)
+      return skip_special_file(path) if @path.directory? && special_file?(path)
+
       analyzer = Analyzer.new(path)
       analyzer.scan
     rescue Fastererer::ParseError, SystemCallError, SystemStackError, EncodingError => e
       parse_error_paths.push(ErrorData.new(path, e.class, e.message))
     else
       collect_findings(analyzer)
+    end
+
+    def skip_special_file(path)
+      parse_error_paths.push(ErrorData.new(path, IOError, 'not a regular file'))
     end
 
     def collect_findings(analyzer)

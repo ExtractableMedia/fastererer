@@ -2,6 +2,7 @@
 
 require 'spec_helper'
 require 'json'
+require 'fastererer/mcp/server'
 
 describe Fastererer::CLI do
   include FileHelper
@@ -50,6 +51,31 @@ describe Fastererer::CLI do
         expect { described_class.execute }
           .to output(/invalid option: --nope/).to_stderr
           .and raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+      end
+    end
+
+    context 'when given --mcp' do
+      let(:argv) { ['--mcp'] }
+
+      before { allow(Fastererer::MCP::Server).to receive(:start) }
+
+      it 'starts the MCP server instead of scanning', :aggregate_failures do
+        expect { described_class.execute }.not_to output.to_stdout
+        expect(Fastererer::MCP::Server).to have_received(:start)
+      end
+    end
+
+    [%w[--mcp app], %w[--mcp --format json]].each do |arguments|
+      context "when given #{arguments.join(' ')}" do
+        let(:argv) { arguments }
+
+        before { allow(Fastererer::MCP::Server).to receive(:start) }
+
+        it 'refuses the combination and exits 2', :aggregate_failures do
+          expect { described_class.execute }
+            .to output(/--mcp takes no path or --format/).to_stderr
+            .and raise_error(SystemExit) { |error| expect(error.status).to eq(2) }
+        end
       end
     end
 

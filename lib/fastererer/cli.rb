@@ -5,6 +5,7 @@ require_relative 'config_report'
 require_relative 'file_traverser'
 require_relative 'formatters'
 require_relative 'init_command'
+require_relative 'mcp_command'
 require_relative 'painter'
 require_relative 'usage_error'
 require_relative 'version'
@@ -19,13 +20,17 @@ module Fastererer
       return InitCommand.new(argv.drop(1), out:, err:).run if argv.first == InitCommand::NAME
 
       reject_misplaced_init(argv)
-      options = parse_options(argv)
+      run(parse_options(argv), out:, err:)
+    rescue UnknownFormatError, ConfigError, InstallError, UsageError, OptionParser::ParseError => e
+      exit_with_usage_error(e, Formatters::Base.new(out:, err:))
+    end
+
+    def self.run(options, out:, err:)
       return show_config(options, out) if options[:show_config]
+      return McpCommand.run(options) if options[:mcp]
 
       formatter = Formatters.fetch(options[:format] || 'text').new(out:, err:)
       scan(options, formatter)
-    rescue UnknownFormatError, ConfigError, InstallError, UsageError, OptionParser::ParseError => e
-      exit_with_usage_error(e, Formatters::Base.new(out:, err:))
     end
 
     def self.exit_with_usage_error(error, formatter)
@@ -105,6 +110,7 @@ module Fastererer
       opts.on('--show-config', 'Print the effective configuration') do
         options[:show_config] = true
       end
+      opts.on('--mcp', 'Start an MCP server on stdio (experimental)') { options[:mcp] = true }
       opts.on('-h', '--help', 'Show this help') { show_help_and_exit(opts) }
       opts.on('-v', '--version', 'Show version') { show_version_and_exit }
     end

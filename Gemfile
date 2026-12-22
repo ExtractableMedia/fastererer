@@ -8,6 +8,7 @@ gemspec
 group :development do
   gem 'bundler', '>= 1.6'
   gem 'debug', '>= 1.10'
+  gem 'mcp', '~> 1.0'
   gem 'rake', '>= 12.3.3'
   gem 'rspec', '~> 3.2'
   gem 'rubocop', '>= 1.72'

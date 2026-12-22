@@ -9,6 +9,17 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ## [Unreleased]
 
+### Added
+
+- [#44]: An experimental MCP server, started with `fastererer --mcp`, that lets a coding assistant
+  inspect a file or directory and list the available speedups with structured results. It needs the
+  `mcp` gem, version 1.x, which you add to your own `Gemfile`.
+
+### Fixed
+
+- [#44]: A named pipe or device found while scanning a directory is now listed as a file that could
+  not be processed. A run used to wait on it, possibly forever.
+
 ## [2.0.0] - 2026-12-22
 
 ### Added
@@ -299,6 +310,7 @@ First stable release of `fastererer` after the fork.
 [#35]: https://github.com/ExtractableMedia/fastererer/issues/35
 [#40]: https://github.com/ExtractableMedia/fastererer/issues/40
 [#42]: https://github.com/ExtractableMedia/fastererer/pull/42
+[#44]: https://github.com/ExtractableMedia/fastererer/issues/44
 [#77]: https://github.com/ExtractableMedia/fastererer/issues/77
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
 [#90]: https://github.com/ExtractableMedia/fastererer/pull/90

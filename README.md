@@ -130,6 +130,56 @@ and the key is the name a reader can act on — the one to add under `speedups:`
 {"message":"Array#select.first is slower than Array#detect","location":{"path":"app/models/post.rb","range":{"start":{"line":57}}},"severity":"WARNING","code":{"value":"select_first_vs_detect","url":"https://github.com/fastruby/fast-ruby#enumerabledetect-vs-enumerableselectfirst-code"}}
 ```
 
+## MCP server (experimental)
+
+Fastererer can run as a [Model Context Protocol][mcp] server, so a coding assistant such as Claude
+Code, Cursor or VS Code can check code and get structured results back. The tools and their output
+may change while this is experimental.
+
+The server needs the `mcp` gem, which fastererer does not install for you:
+
+```ruby
+group :development do
+  gem 'fastererer', require: false
+  gem 'mcp', '~> 1.0', require: false
+end
+```
+
+Then register it from the root of your project. For Claude Code:
+
+```shell
+claude mcp add fastererer -- bundle exec fastererer --mcp
+```
+
+Many other clients take a JSON entry like this one. The top-level key and the supported fields vary,
+so check your client's documentation:
+
+```json
+{
+  "mcpServers": {
+    "fastererer": {
+      "type": "stdio",
+      "command": "bundle",
+      "args": ["exec", "fastererer", "--mcp"],
+      "cwd": "/path/to/your/project"
+    }
+  }
+}
+```
+
+The client starts the server, so there is no need to run `fastererer --mcp` yourself. One process
+serves a whole session, and each new session starts another. Edits to your code and to
+`.fastererer.yml` take effect without a restart.
+
+| Tool | What it does |
+| ---- | ------------ |
+| `fastererer_inspection` | Inspects the file or directory given as `path`. Returns the `summary` and `offenses` of `--format=json`, plus an `unparsable_files` list giving the `path` and `error` of each file that could not be scanned. |
+| `fastererer_list_checks` | Lists every speedup by its `.fastererer.yml` key, with its `rule` name, whether it is `enabled` in this project, whether it is `held_back` as described under [When a new speedup ships](#when-a-new-speedup-ships), its `description` and its `url`. |
+
+Neither tool changes a file. As on the command line, `exclude_paths` applies to a directory but not
+to a file you name. `fastererer_inspection` can inspect any path your user account can read, not
+only the project, so keep that in mind before letting an assistant call it without asking.
+
 ## Configuration
 
 Fastererer works with no configuration. Out of the box every speedup is active, and `tmp/`,
@@ -281,7 +331,7 @@ step:
 | ------ | ------- |
 | `0` | The scan completed and no offenses were found, or `init` or `--show-config` succeeded |
 | `1` | The scan completed and offenses were found |
-| `2` | Usage error — an unknown flag or format, an argument the command does not take, a path that does not exist or a `.fastererer.yml` that cannot be loaded or written, including one that `init` will not overwrite. Nothing was scanned. |
+| `2` | Usage error — an unknown flag or format, an argument the command does not take, a path that does not exist or a `.fastererer.yml` that cannot be loaded or written, including one that `init` will not overwrite, or `--mcp` without the `mcp` gem. Nothing was scanned. |
 
 Status `2` is kept distinct from `1` so a wrapper script can tell "the tool ran and found problems"
 from "you invoked me wrong". A renamed directory, a mistyped flag, an unknown `--format` value or a
@@ -366,6 +416,7 @@ for the idiom catalog that drives the speed checks.
 [fast-ruby]: https://github.com/fastruby/fast-ruby
 [fasterer]: https://github.com/DamirSvrtan/fasterer
 [issues]: https://github.com/ExtractableMedia/fastererer/issues
+[mcp]: https://modelcontextprotocol.io
 [prism]: https://github.com/ruby/prism
 [rdf]: https://github.com/reviewdog/reviewdog/tree/master/proto/rdf
 [roadmap-project]: https://github.com/orgs/ExtractableMedia/projects/1

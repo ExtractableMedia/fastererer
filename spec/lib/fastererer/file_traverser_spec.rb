@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'timeout'
 
 describe Fastererer::FileTraverser do
   include FileHelper
@@ -97,6 +98,41 @@ describe Fastererer::FileTraverser do
 
       it 'counts only the offense it reports' do
         expect(out.string).to include('1 file inspected, 1 offense detected')
+      end
+    end
+  end
+
+  describe '#report' do
+    let(:file_traverser) { described_class.new('.', formatter: quiet_formatter) }
+
+    before { create_file('user.rb', '[].shuffle.first') }
+
+    it 'scans once, however often it is read' do
+      file_traverser.traverse
+      expect(file_traverser.report.findings.count).to eq(1)
+    end
+
+    context 'when a scanned directory holds a named pipe' do
+      before { File.mkfifo('pipe.rb') }
+
+      it 'lists the pipe as unparsable and scans the rest', :aggregate_failures do
+        report = Timeout.timeout(5) { file_traverser.report }
+        unparsable_files = report.unparsable_files.map(&:to_s)
+        expect(unparsable_files).to eq(['pipe.rb - IOError - not a regular file'])
+        expect(report.findings.map(&:path)).to eq(['user.rb'])
+      end
+    end
+
+    context 'when a named pipe is the path given' do
+      let(:file_traverser) { described_class.new('pipe.rb', formatter: quiet_formatter) }
+
+      before { File.mkfifo('pipe.rb') }
+
+      it 'reads it, as process substitution needs' do
+        writer = Thread.new { File.write('pipe.rb', '[].shuffle.first') }
+        report = Timeout.timeout(5) { file_traverser.report }
+        writer.join
+        expect(report.findings.map(&:path)).to eq(['pipe.rb'])
       end
     end
   end
