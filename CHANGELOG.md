@@ -9,6 +9,14 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ## [Unreleased]
 
+### Changed
+
+- [#95]: Annotations from `-f github` now carry the speedup's display name as their title and end
+  with the documentation URL, so a reviewer can get from the pull request to the reason an idiom is
+  slower. Each line is now
+  `::warning file=<path>,line=<line>,title=<display name>::<rule key>: <message>. <url>`. A script
+  that matches the whole line needs updating, though the path, line and rule key have not moved.
+
 ### Fixed
 
 - [#154]: `fastererer init --version` now prints the version and exits 0. It used to print "version
@@ -335,6 +343,7 @@ First stable release of `fastererer` after the fork.
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
 [#90]: https://github.com/ExtractableMedia/fastererer/pull/90
 [#94]: https://github.com/ExtractableMedia/fastererer/issues/94
+[#95]: https://github.com/ExtractableMedia/fastererer/issues/95
 [#123]: https://github.com/ExtractableMedia/fastererer/issues/123
 [#124]: https://github.com/ExtractableMedia/fastererer/issues/124
 [#125]: https://github.com/ExtractableMedia/fastererer/issues/125
