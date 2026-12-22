@@ -118,9 +118,10 @@ Your primary responsibilities:
 - Output — `FileTraverser` builds a `Report` and hands it to one of the formatters in
   `lib/fastererer/formatters/`, registered in `Formatters::FORMATS`. A formatter writes only to the
   `out` and `err` it is given, keeps diagnostics on `err` and passes any value from the scanned
-  checkout through `Base#sanitize` before printing it as text. `painter.rb` owns color policy
-  (`NO_COLOR`, `--no-color`, tty) and `explanation.rb` owns rule text. Flag output added outside a
-  formatter, and treat the JSON and `rdjsonl` fields as public.
+  checkout through `Base#sanitize` before printing it as text and any generated JSON through
+  `Base#escape_hash_markers`. `painter.rb` owns color policy (`NO_COLOR`, `--no-color`, tty) and
+  `explanation.rb` owns rule text. Flag output added outside a formatter, and treat the JSON and
+  `rdjsonl` fields as public.
 
 **Gem packaging & release:**
 

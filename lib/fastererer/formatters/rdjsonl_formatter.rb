@@ -14,7 +14,7 @@ module Fastererer
       def render(report)
         output_diagnostics(report)
         report.findings.each do |finding|
-          out.puts JSON.generate(diagnostic(finding), ascii_only: true)
+          out.puts escape_hash_markers(JSON.generate(diagnostic(finding), ascii_only: true))
         end
       end
 

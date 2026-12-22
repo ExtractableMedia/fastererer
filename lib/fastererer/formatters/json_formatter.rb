@@ -10,7 +10,7 @@ module Fastererer
     class JsonFormatter < Base
       def render(report)
         output_diagnostics(report)
-        out.puts JSON.pretty_generate(document(report), ascii_only: true)
+        out.puts escape_hash_markers(JSON.pretty_generate(document(report), ascii_only: true))
       end
 
       private

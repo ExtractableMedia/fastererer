@@ -67,6 +67,17 @@ describe Fastererer::Formatters::RdjsonlFormatter do
       end
     end
 
+    context 'with CI log markers in an offense path' do
+      let(:path) { '##[a]##vso[b]##teamcity[c].rb' }
+
+      before { formatter.render(report(findings: [finding(path:, line: 2, description: 'Slow')])) }
+
+      it 'escapes them without changing the parsed path', :aggregate_failures do
+        expect(out.string).to include('\u0023#[a]\u0023#vso[b]\u0023#teamcity[c].rb')
+        expect(JSON.parse(out.string).dig('location', 'path')).to eq(path)
+      end
+    end
+
     context 'with no offenses' do
       before { formatter.render(report(inspected: 3)) }
 
