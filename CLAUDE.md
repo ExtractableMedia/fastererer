@@ -58,6 +58,9 @@ pull requests are fine.
 
 - Use short, descriptive kebab-case branch names (e.g. `hash-update-merge-bang-alias`). No type
   prefix (`fix/`, `feat/`), no issue number — name the branch after the change itself.
+- **Never use the `git stash` stack.** Every worktree of a clone shares it, so another session may
+  push or pop it at the same time. Set work aside in a temporary commit instead, or discard a file's
+  changes with `git restore <path>`.
 
 ## Releases
 
