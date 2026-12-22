@@ -340,6 +340,31 @@ describe Fastererer::FileTraverser do
       # rubocop:enable RSpec/NestedGroups
     end
 
+    context 'with a file argument starting with ./' do
+      let(:argument) { './user.rb' }
+
+      before { create_file('user.rb') }
+
+      it 'names the file as a directory scan would' do
+        expect(file_traverser.scannable_files).to eq(['user.rb'])
+      end
+    end
+
+    context 'with a file argument that climbs out of a symlinked directory' do
+      let(:argument) { 'link/../user.rb' }
+
+      before do
+        FileUtils.mkdir_p('real/nested')
+        File.symlink('real/nested', 'link')
+        create_file('user.rb')
+        create_file('real/user.rb')
+      end
+
+      it 'keeps the path, since shortening it would name another file' do
+        expect(file_traverser.scannable_files).to eq(['link/../user.rb'])
+      end
+    end
+
     context 'with one folder argument' do
       let(:argument) { 'nested/' }
 
@@ -434,6 +459,16 @@ describe Fastererer::FileTraverser do
 
       it 'lists the name with its bytes unchanged, so the file can be opened' do
         expect(described_class.new('.').scannable_files).to eq(["a\xFF.rb"])
+      end
+    end
+
+    context 'with a file argument that is not valid in its own encoding' do
+      let(:file_name) { '☃.rb'.b.force_encoding(Encoding::EUC_JP) }
+
+      before { create_file('☃.rb') }
+
+      it 'keeps its bytes and encoding, so the file can be opened' do
+        expect(described_class.new("./#{file_name}").scannable_files).to eq([file_name])
       end
     end
   end
