@@ -21,14 +21,14 @@ module Fastererer
       Formatters::Base.new(out:, err:).output_option_error(e)
       exit USAGE_ERROR_STATUS
     else
-      scan(options, formatter, err)
+      scan(options, formatter)
     end
 
     # The config is read before the scan, so a broken one reports instead of half-scanning
-    def self.scan(options, formatter, err)
+    def self.scan(options, formatter)
       Painter.disable! if options[:no_color]
       file_traverser = FileTraverser.new(options[:path], formatter:)
-      report_held_back_speedups(file_traverser.config, err)
+      report_held_back_speedups(file_traverser.config, formatter)
       file_traverser.traverse
       exit_with_status_for(file_traverser)
     rescue ConfigError => e
@@ -36,19 +36,11 @@ module Fastererer
       exit USAGE_ERROR_STATUS
     end
 
-    # Held back on stderr, never stdout, so a machine format stays parseable
-    def self.report_held_back_speedups(config, err)
+    def self.report_held_back_speedups(config, formatter)
       return unless config.new_speedups_mode == :warn
 
       held_back = config.pending_speedups
-      err.puts(held_back_notice(held_back)) unless held_back.empty?
-    end
-
-    def self.held_back_notice(held_back)
-      subject = held_back.one? ? 'speedup is' : 'speedups are'
-      ["fastererer: #{held_back.count} new #{subject} held back: #{held_back.join(', ')}.",
-       'Set new_speedups to `enable` to turn new speedups on, or list them under `speedups:` ' \
-       'to decide one at a time.']
+      formatter.output_held_back_speedups(held_back) unless held_back.empty?
     end
 
     def self.exit_with_status_for(file_traverser)

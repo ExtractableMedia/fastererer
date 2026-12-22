@@ -1,17 +1,22 @@
 # frozen_string_literal: true
 
 require 'yaml'
+require_relative 'brace_pattern'
 require_relative 'utf8'
 
 module Fastererer
   class ConfigError < StandardError; end
 
-  # Reads one configuration file and normalizes it into the shape the merge relies on. Used for
-  # both the shipped defaults and the project file, so a hand-written config is validated too.
+  # Reads the shipped defaults too, so both files reach the merge in the same shape
   class ConfigLoader
     SPEEDUPS_KEY      = 'speedups'
     EXCLUDE_PATHS_KEY = 'exclude_paths'
     NEW_SPEEDUPS_KEY  = 'new_speedups'
+    MAX_COMBINATIONS  = 1000
+    PENDING           = 'pending'
+
+    # `pending` is accepted as a synonym for `warn`, for anyone arriving from RuboCop's NewCops
+    MODES = { 'enable' => :enable, 'warn' => :warn, PENDING => :warn, 'disable' => :disable }.freeze
 
     def self.load(path)
       new(path).load
@@ -30,15 +35,22 @@ module Fastererer
     attr_reader :path
 
     def read
+      raise_load_error('not a regular file') if special_file?
+
       loaded = read_yaml || {}
       raise_load_error('the top level must be a mapping') unless loaded.is_a?(Hash)
 
       loaded
     end
 
+    # A missing file and a directory are left to the read, which names either problem itself
+    def special_file?
+      File.exist?(path) && !File.file?(path) && !File.directory?(path)
+    end
+
     # Psych can leak a LoadError from a tag and, with an older libyaml, a SystemStackError
     def read_yaml
-      YAML.safe_load_file(path)
+      YAML.safe_load_file(path, permitted_classes: [Symbol])
     rescue StandardError, ScriptError, SystemStackError => e
       raise_load_error(problem_in(e))
     end
@@ -65,12 +77,45 @@ module Fastererer
 
     # A key present with no value inherits the default, so nil sections and nil entries both drop
     def normalize(loaded)
-      normalized = {
-        SPEEDUPS_KEY => fetch_hash(loaded, SPEEDUPS_KEY).compact,
-        EXCLUDE_PATHS_KEY => fetch_array(loaded, EXCLUDE_PATHS_KEY).compact
-      }
+      {
+        SPEEDUPS_KEY => fetch_speedups(loaded),
+        EXCLUDE_PATHS_KEY => fetch_exclude_paths(loaded),
+        NEW_SPEEDUPS_KEY => fetch_mode(loaded)
+      }.compact
+    end
+
+    def fetch_speedups(loaded)
+      speedups = fetch_hash(loaded, SPEEDUPS_KEY).compact.transform_keys(&:to_s)
+      speedups.each { |name, value| check_speedup(name, value) }
+    end
+
+    def check_speedup(name, value)
+      return if [true, false, PENDING].include?(value)
+
+      raise_load_error("#{Utf8.convert(name)} must be true, false or #{PENDING}, " \
+                       "not #{value.inspect}")
+    end
+
+    def fetch_exclude_paths(loaded)
+      fetch_array(loaded, EXCLUDE_PATHS_KEY).compact.each { |pattern| check_pattern(pattern) }
+    end
+
+    def check_pattern(pattern)
+      unless pattern.is_a?(String) && !pattern.include?("\0")
+        raise_load_error("an #{EXCLUDE_PATHS_KEY} entry must be a path, not #{pattern.inspect}")
+      end
+      return if BracePattern.combinations(pattern) <= MAX_COMBINATIONS
+
+      raise_load_error("an #{EXCLUDE_PATHS_KEY} entry has more than #{MAX_COMBINATIONS} " \
+                       "brace combinations: #{pattern}")
+    end
+
+    def fetch_mode(loaded)
       mode = loaded[NEW_SPEEDUPS_KEY]
-      mode.nil? ? normalized : normalized.merge(NEW_SPEEDUPS_KEY => mode)
+      return mode if mode.nil? || MODES.key?(mode)
+
+      raise_load_error("#{NEW_SPEEDUPS_KEY} must be one of #{MODES.keys.join(', ')}, " \
+                       "not #{mode.inspect}")
     end
 
     def fetch_hash(loaded, key)

@@ -16,22 +16,27 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
   skipped. `.fastererer.yml` now holds only your overrides — you no longer restate the whole list
   of speedups in order to change one of them.
 - [#35]: A `new_speedups` setting, one of `enable`, `warn` or `disable`, governing speedups added
-  in future releases. A newly added speedup is held back by default: it is named once on stderr
-  and reports no offenses, so upgrading fastererer cannot turn a green build red on its own.
-  `pending` is accepted as a synonym for `warn`.
+  in future releases. A newly added speedup is held back by default: it is named on stderr and
+  reports no offenses, so the release that adds it cannot turn a green build red. The next minor
+  release turns it on. `pending` is accepted as a synonym for `warn`.
 
 ### Changed
 
 - [#35]: `.fastererer.yml` now layers over the shipped defaults instead of standing alone. Keys you
-  do not set keep their default value, so an existing config keeps working unchanged; a speedup set
-  to `false` still disables it, and a key present with no value now inherits the default rather
-  than being treated as enabled.
+  do not set keep their default value, so an existing config of `true` and `false` values keeps
+  working unchanged; a speedup set to `false` still disables it, and a key present with no value now
+  inherits the default rather than being treated as enabled.
+- [#35]: A speedup set to anything other than `true`, `false`, `pending` or no value is now reported
+  as an error. A value such as `disable` or a quoted `'false'` used to leave the speedup on without
+  a word.
 - [#35]: `exclude_paths` in a project config is *added to* the shipped defaults rather than
   replacing them, so adding one exclude does not silently start scanning `vendor/`. This differs
   from RuboCop's `AllCops/Exclude`, which replaces the shipped list.
-- [#35]: A `.fastererer.yml` setting that holds the wrong type, such as a list under `speedups`, is
-  now reported in one line before anything is scanned, in the same way as a file that cannot be
-  loaded (see [#128]).
+- [#35]: A `.fastererer.yml` setting that holds the wrong type, such as a list under `speedups` or
+  a mapping as an `exclude_paths` entry, is now reported in one line before anything is scanned, in
+  the same way as a file that cannot be loaded (see [#128]).
+- [#90]: A `.fastererer.yml` that is not a regular file, or an `exclude_paths` entry with more than
+  1000 brace combinations, is now reported in the same way. A symlink to a regular file still works.
 - [#124]: A run now searches the directory tree once instead of twice, and the reported file count
   always matches the files scanned. `FileTraverser#scannable_files` keeps its first result, so
   create a new `FileTraverser` to pick up files added later.
@@ -277,6 +282,7 @@ First stable release of `fastererer` after the fork.
 [#42]: https://github.com/ExtractableMedia/fastererer/pull/42
 [#77]: https://github.com/ExtractableMedia/fastererer/issues/77
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
+[#90]: https://github.com/ExtractableMedia/fastererer/pull/90
 [#94]: https://github.com/ExtractableMedia/fastererer/issues/94
 [#123]: https://github.com/ExtractableMedia/fastererer/issues/123
 [#124]: https://github.com/ExtractableMedia/fastererer/issues/124

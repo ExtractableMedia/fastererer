@@ -143,7 +143,9 @@ speedups:
 ```
 
 Only an explicit `false` switches a speedup off. Writing `true` is allowed but never necessary, and
-a key with no value at all inherits the shipped default rather than being read as off.
+a key with no value at all inherits the shipped default rather than being read as off. Any value
+other than `true`, `false` or `pending`, such as `disable` or a quoted `'false'`, is reported as an
+error.
 
 The keys are the snake_case names listed under [Available speedups](#available-speedups). Offense
 output shows the same rule in its display form: `gsub_vs_tr` reports as `Performance/GsubVsTr`.
@@ -165,20 +167,23 @@ Globs resolve relative to the directory you run from. A file named directly on t
 always scanned, even when `exclude_paths` matches it, so `fastererer vendor/foo.rb` inspects that
 file rather than reporting a clean scan.
 
+An entry can hold alternatives in braces, such as `{db,config}/*.rb`, up to 1000 combinations.
+
 ### When a new speedup ships
 
-A release may add new speedups. Turning one on for everyone the moment they upgrade would change
-what fails your build without you asking, so a newly added speedup starts out **held back**:
-fastererer names it once on the error stream and reports no offenses for it. Upgrading never turns
-a green build red on its own.
+A release may add new speedups. Turning one on for everyone the moment it ships would change what
+fails your build without warning, so a newly added speedup starts out **held back**: fastererer
+names it on the error stream and reports no offenses for it. The release that adds a speedup
+therefore never turns a green build red because of it. The next minor release turns the speedup on,
+which gives you until then to fix its offenses or set it to `false`.
 
 `new_speedups` decides what happens to held-back speedups:
 
 | Value | What happens |
 | ----- | ------------ |
 | `warn` | They are named on the error stream, report no offenses, and do not affect the exit status. This is what you get if you don't set it. |
-| `enable` | They are active as soon as you upgrade. |
-| `disable` | They stay off, silently. |
+| `enable` | They are active as soon as you upgrade to the release that adds them. |
+| `disable` | They stay off, silently, until the release that turns them on. To keep one off for good, set it to `false` under `speedups:`. |
 
 ```yaml
 new_speedups: enable
@@ -260,8 +265,9 @@ Color output is auto-disabled when STDOUT isn't a TTY, when `NO_COLOR` is set (s
 2. Rename `.fasterer.yml` to `.fastererer.yml`
 3. Update CI commands from `fasterer` to `fastererer`
 
-Your existing file keeps working. Because a project config now layers over the defaults, you can
-trim it to just the speedups you set to `false` and the paths you exclude beyond the defaults.
+Your existing file keeps working, as long as each speedup in it is set to `true`, `false` or no
+value. Because a project config now layers over the defaults, you can trim it to just the speedups
+you set to `false` and the paths you exclude beyond the defaults.
 
 ## Roadmap
 
