@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # A run narrowed to some specs cannot reach the floors below, so they only apply to the whole suite
-narrowing = %r{\A(-[eEt]|--example|--tag)|(\A|/)spec/}
+narrowing = %r{\A(-[eEtP]|--(example|tag|(exclude-)?pattern|dry-run))|(\A|/)spec/.}
 whole_suite = ARGV.none?(narrowing)
 
 SimpleCov.configure do
