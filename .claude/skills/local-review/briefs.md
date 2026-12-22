@@ -45,14 +45,15 @@ This is a command-line tool that parses **untrusted Ruby source**, not a web app
 - **Information exposure** — Environment values, file contents or absolute paths in errors
 - **Output injection** — Paths and Prism error messages come from the scanned checkout, in the
   encoding of the locale or of the scanned file. `Utf8.convert` makes each one valid UTF-8, and must
-  run before two are joined, since Ruby raises on mixed encodings. `Formatters::Base#sanitize`
-  converts too, then escapes bidirectional controls, every control character except tab and the CI
-  log markers (`##[`, `##vso[`, `##teamcity[` and a leading `::`). Each such value must pass through
-  it before reaching a terminal, in text output and in the diagnostics every format writes to
-  stderr. In the JSON formats, `ascii_only` escapes everything outside ASCII, which leaves only DEL
-  raw. `escape_hash_markers` then escapes the `#` markers, so every generated document or record
-  must pass through it. `JSON` raises on invalid UTF-8, so any new scanned value in a document needs
-  `Utf8.convert`, as `Finding.from` does for the path.
+  run before two are joined, since Ruby raises on mixed encodings. `Sanitizer#sanitize` converts
+  too, then escapes bidirectional controls, every control character except tab and the CI log
+  markers (`##[`, `##vso[`, `##teamcity[` and a leading `::`). Each such value must pass through it
+  before reaching a terminal, in text output and in the diagnostics every format writes to stderr.
+  That holds outside the formatters too: any class that prints one includes `Sanitizer`, as
+  `ConfigReport` and `Installer` do. In the JSON formats, `ascii_only` escapes everything outside
+  ASCII, which leaves only DEL raw. `escape_hash_markers` then escapes the `#` markers, so every
+  generated document or record must pass through it. `JSON` raises on invalid UTF-8, so any new
+  scanned value in a document needs `Utf8.convert`, as `Finding.from` does for the path.
 - **Supply chain** — `rubygems_mfa_required`, locked versions, no unexpected runtime dependency, and
   workflow changes that widen a token's permissions or unpin an action
 
