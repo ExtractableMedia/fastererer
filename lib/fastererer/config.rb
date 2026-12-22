@@ -29,12 +29,7 @@ module Fastererer
     end
 
     def file_location
-      # Searched as bytes because ascend raises on a directory name that is not valid UTF-8
-      @file_location ||=
-        Pathname(Dir.pwd.b)
-        .enum_for(:ascend)
-        .map { |dir| Utf8.label(File.join(dir.to_s, FILE_NAME)) }
-        .find { |f| File.exist?(f) }
+      @file_location ||= candidate_locations(Dir.pwd).find { |file| File.exist?(file) }
     end
 
     def nil_file
@@ -42,6 +37,13 @@ module Fastererer
     end
 
     private
+
+    # Split as bytes because ascend can raise, but macOS needs the encoding back to open the path
+    def candidate_locations(directory)
+      Pathname(directory.b).enum_for(:ascend).map do |ancestor|
+        Utf8.label(File.join(ancestor.to_s, FILE_NAME).force_encoding(directory.encoding))
+      end
+    end
 
     def load_file
       return nil_file if file_location.nil?
