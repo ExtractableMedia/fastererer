@@ -9,6 +9,8 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-22
+
 ### Changed
 
 - [#95]: Annotations from `-f github` now carry the speedup's display name as their title and end
@@ -323,7 +325,8 @@ First stable release of `fastererer` after the fork.
 [GitHub Actions workflow commands]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands
 [Keep a Changelog]: https://keepachangelog.com
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
-[Unreleased]: https://github.com/ExtractableMedia/fastererer/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/ExtractableMedia/fastererer/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/ExtractableMedia/fastererer/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ExtractableMedia/fastererer/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/ExtractableMedia/fastererer/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/ExtractableMedia/fastererer/compare/v1.0.0...v1.1.0
