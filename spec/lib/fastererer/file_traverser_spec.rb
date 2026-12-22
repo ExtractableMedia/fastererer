@@ -252,8 +252,8 @@ describe Fastererer::FileTraverser do
         end
 
         it 'returns files properly' do
-          expect(file_traverser.scannable_files)
-            .to contain_exactly('something.rb', 'nested/something.rb')
+          scannable_files = file_traverser.scannable_files
+          expect(scannable_files).to contain_exactly('something.rb', 'nested/something.rb')
         end
       end
 

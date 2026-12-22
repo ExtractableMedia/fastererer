@@ -108,8 +108,8 @@ describe 'Fastererer CLI' do
 
     it 'emits valid JSON on stdout with --format=json', :aggregate_failures do
       stdout, _stderr, status = Open3.capture3(fasterer_bin, '--format', 'json')
-      expect(JSON.parse(stdout)['offenses'])
-        .to contain_exactly(include('line' => 1, 'rule' => 'Performance/ShuffleFirstVsSample'))
+      shuffle_offense = include('line' => 1, 'rule' => 'Performance/ShuffleFirstVsSample')
+      expect(JSON.parse(stdout)['offenses']).to contain_exactly(shuffle_offense)
       expect(status.exitstatus).to eq(1)
     end
 
