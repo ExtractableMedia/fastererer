@@ -9,6 +9,8 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-22
+
 ### Added
 
 - [#35]: Fastererer now ships its own defaults, so it does useful work with no configuration at all:
@@ -284,7 +286,8 @@ First stable release of `fastererer` after the fork.
 
 [Keep a Changelog]: https://keepachangelog.com
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
-[Unreleased]: https://github.com/ExtractableMedia/fastererer/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ExtractableMedia/fastererer/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/ExtractableMedia/fastererer/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/ExtractableMedia/fastererer/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ExtractableMedia/fastererer/compare/v0.12.0...v1.0.0
 [0.12.0]: https://github.com/ExtractableMedia/fastererer/compare/v0.11.0...v0.12.0
