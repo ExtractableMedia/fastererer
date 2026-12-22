@@ -30,13 +30,12 @@ module Fastererer
         err.puts(error.message)
       end
 
-      # Names are escaped before the join, which can raise on two encodings
       def output_held_back_speedups(names)
         subject = names.one? ? 'speedup is' : 'speedups are'
-        list = names.map { |name| sanitize(name) }.join(', ')
-        err.puts "fastererer: #{names.count} new #{subject} held back: #{list}.",
-                 'Set new_speedups to `enable` to turn new speedups on, or list them under ' \
-                 '`speedups:` to decide one at a time.'
+        err.puts <<~NOTICE
+          fastererer: #{names.count} new #{subject} held back: #{names.join(', ')}.
+          Set new_speedups to `enable` to turn them on, or decide one at a time under `speedups:`.
+        NOTICE
       end
 
       def output_all_excluded(path)

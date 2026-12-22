@@ -142,10 +142,11 @@ speedups:
   gsub_vs_tr: false
 ```
 
-Set a speedup to `false` to switch it off. Writing `true` is allowed but never necessary, and a key
-with no value at all inherits the shipped default rather than being read as off. `pending` holds a
-speedup back, as described under [When a new speedup ships](#when-a-new-speedup-ships). Any other
-value, such as `disable` or a quoted `'false'`, is reported as an error.
+Set a speedup to `false` to switch it off. `true` is only needed to turn on a speedup that is held
+back, as described under [When a new speedup ships](#when-a-new-speedup-ships), and `pending` holds
+one back. A key with no value inherits the shipped default rather than being read as off. Any other
+value, such as `disable` or a quoted `'false'`, is reported as an error. So is a speedup or setting
+name fastererer does not know, so a typo cannot leave a speedup on unnoticed.
 
 The keys are the snake_case names listed under [Available speedups](#available-speedups). Offense
 output shows the same rule in its display form: `gsub_vs_tr` reports as `Performance/GsubVsTr`.
@@ -182,7 +183,7 @@ which gives you until then to fix its offenses or set it to `false`.
 
 | Value | What happens |
 | ----- | ------------ |
-| `warn` | They are named on the error stream, report no offenses, and do not affect the exit status. This is what you get if you don't set it. |
+| `warn` | They are named on the error stream, report no offenses and do not affect the exit status. This is what you get if you don't set it. |
 | `enable` | They are active as soon as you upgrade to the release that adds them. |
 | `disable` | They stay off, silently, until the release that turns them on. To keep one off for good, set it to `false` under `speedups:`. |
 
@@ -190,9 +191,9 @@ which gives you until then to fix its offenses or set it to `false`.
 new_speedups: enable
 ```
 
-Naming a speedup under `speedups:` yourself always wins over `new_speedups`, so you can adopt them
-one at a time. `pending` is accepted as a synonym for `warn`, for anyone with RuboCop's `NewCops` in
-muscle memory.
+Setting a speedup to `true` or `false` under `speedups:` always wins over `new_speedups`, so you can
+adopt them one at a time. `pending` is accepted as a synonym for `warn`, for anyone with RuboCop's
+`NewCops` in muscle memory.
 
 ### Available speedups
 
@@ -266,9 +267,11 @@ Color output is auto-disabled when STDOUT isn't a TTY, when `NO_COLOR` is set (s
 2. Rename `.fasterer.yml` to `.fastererer.yml`
 3. Update CI commands from `fasterer` to `fastererer`
 
-Your existing file keeps working, as long as each speedup in it is set to `true`, `false` or no
-value. Because a project config now layers over the defaults, you can trim it to just the speedups
-you set to `false` and the paths you exclude beyond the defaults.
+Your existing file keeps working, as long as each speedup in it is listed under
+[Available speedups](#available-speedups) and is set to `true`, `false` or no value. Remove any
+other name, such as `parallel_assignment` from an early release of fasterer. Because a project
+config now layers over the defaults, you can trim it to just the speedups you set to `false` and the
+paths you exclude beyond the defaults.
 
 ## Roadmap
 

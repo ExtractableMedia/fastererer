@@ -96,17 +96,50 @@ describe Fastererer::ConfigLoader do
     context 'with a speedup key that YAML does not read as text' do
       before { create_file(path, ['speedups:', '  1: false']) }
 
-      it 'returns the key as text' do
-        expect(described_class.load(path)['speedups']).to eq('1' => false)
+      it 'reports the speedup as unknown' do
+        problem = "Cannot load #{path}: unknown speedup '1'"
+        expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, problem)
+      end
+    end
+
+    { 'set to false' => 'false', 'carrying no value' => '' }.each do |description, value|
+      context "with an unknown speedup #{description}" do
+        before { create_file(path, ['speedups:', "  gsub_vs_trr: #{value}"]) }
+
+        it 'names the file and the speedup' do
+          problem = "Cannot load #{path}: unknown speedup 'gsub_vs_trr'"
+          expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, problem)
+        end
+      end
+    end
+
+    context 'with an unknown setting carrying no value' do
+      before { create_file(path, ['speedup:']) }
+
+      it 'names the file and the setting' do
+        problem = "Cannot load #{path}: unknown setting 'speedup'"
+        expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, problem)
+      end
+    end
+
+    context 'with an unknown setting' do
+      before { create_file(path, ['speedup:', '  gsub_vs_tr: false']) }
+
+      it 'names the file and the setting' do
+        problem = "Cannot load #{path}: unknown setting 'speedup'"
+        expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, problem)
       end
     end
 
     context 'with each supported speedup value' do
-      before { create_file(path, ['speedups:', '  a: true', '  b: false', '  c: pending']) }
+      let(:speedups) do
+        { 'gsub_vs_tr' => true, 'module_eval' => false, 'sort_vs_sort_by' => 'pending' }
+      end
+
+      before { create_file(path, { 'speedups' => speedups }.to_yaml) }
 
       it 'keeps the values' do
-        speedups = described_class.load(path)['speedups']
-        expect(speedups).to eq('a' => true, 'b' => false, 'c' => 'pending')
+        expect(described_class.load(path)['speedups']).to eq(speedups)
       end
     end
 
@@ -122,13 +155,12 @@ describe Fastererer::ConfigLoader do
       end
     end
 
-    context 'with an unsupported speedup value under a key that is not valid UTF-8' do
-      before { create_file(path, ['speedups:', '  !binary "/w==": é']) }
+    context 'with several unknown speedups in different encodings' do
+      before { create_file(path, ['speedups:', '  é: false', '  !binary "/w==": false']) }
 
-      it 'reports the key in UTF-8' do
-        expect do
-          described_class.load(path)
-        end.to raise_error(Fastererer::ConfigError, /\uFFFD must be true, false or pending/)
+      it 'names every one in UTF-8' do
+        problem = "Cannot load #{path}: unknown speedup 'é', '\uFFFD'"
+        expect { described_class.load(path) }.to raise_error(Fastererer::ConfigError, problem)
       end
     end
 

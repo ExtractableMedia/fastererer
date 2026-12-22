@@ -2,6 +2,7 @@
 
 require 'yaml'
 require_relative 'brace_pattern'
+require_relative 'rule_catalog'
 require_relative 'utf8'
 
 module Fastererer
@@ -12,6 +13,7 @@ module Fastererer
     SPEEDUPS_KEY      = 'speedups'
     EXCLUDE_PATHS_KEY = 'exclude_paths'
     NEW_SPEEDUPS_KEY  = 'new_speedups'
+    SETTINGS          = [SPEEDUPS_KEY, EXCLUDE_PATHS_KEY, NEW_SPEEDUPS_KEY].freeze
     MAX_COMBINATIONS  = 1000
     PENDING           = 'pending'
 
@@ -40,7 +42,7 @@ module Fastererer
       loaded = read_yaml || {}
       raise_load_error('the top level must be a mapping') unless loaded.is_a?(Hash)
 
-      loaded.transform_keys(&:to_s)
+      loaded.transform_keys(&:to_s).tap { |settings| check_names(settings, SETTINGS, 'setting') }
     end
 
     # A missing file and a directory are left to the read, which names either problem itself
@@ -85,15 +87,20 @@ module Fastererer
     end
 
     def fetch_speedups(loaded)
-      speedups = fetch_hash(loaded, SPEEDUPS_KEY).compact.transform_keys(&:to_s)
-      speedups.each { |name, value| check_speedup(name, value) }
+      speedups = fetch_hash(loaded, SPEEDUPS_KEY).transform_keys(&:to_s)
+      check_names(speedups, RuleCatalog.all.keys, 'speedup')
+      speedups.compact.each { |name, value| check_speedup(name, value) }
+    end
+
+    def check_names(entries, known, kind)
+      unknown = (entries.keys - known).map { |name| "'#{Utf8.convert(name)}'" }
+      raise_load_error("unknown #{kind} #{unknown.join(', ')}") if unknown.any?
     end
 
     def check_speedup(name, value)
       return if [true, false, PENDING].include?(value)
 
-      raise_load_error("#{Utf8.convert(name)} must be true, false or #{PENDING}, " \
-                       "not #{value.inspect}")
+      raise_load_error("#{name} must be true, false or #{PENDING}, not #{value.inspect}")
     end
 
     def fetch_exclude_paths(loaded)
