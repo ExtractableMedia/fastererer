@@ -1247,9 +1247,7 @@ artifacts. Those are the skill's purpose, and the user invoked it.
 
 - **Never run `/ship-it` on `main`.** Step 1 aborts, but the force push in Step 6 is why the guard
   comes before anything is changed.
-- **`git stash` is banned in this repository.** The stash stack is shared across every worktree and
-  other sessions may push or pop it concurrently. Use `git restore` on a specific path, or a
-  temporary commit, and never a bare `git stash`.
+- **Never use the `git stash` stack.** `CLAUDE.md` gives the reason and the alternatives.
 - **The changelog records end-user-facing changes only.** A branch of pure refactoring, CI work or
   tooling correctly adds nothing. Recording it anyway is the more common mistake.
 - **Commit bodies wrap at 72; pull request bodies are not wrapped at all.** GitHub reflows prose and
