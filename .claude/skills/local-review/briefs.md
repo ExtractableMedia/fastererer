@@ -23,9 +23,11 @@ for you reads `.claude/agents/ruby-expert.md` first. In a review, look hardest a
 - **Prism traversal** — `Prism::Visitor` descends by default, and an override that omits `super`
   stops there. Every `AnalyzerVisitor` hook must call `super`, or offenses nested below it are lost.
   `ProcCallVisitor` omits it on purpose at scopes where the block parameter is unbound.
-- **Output formats** — Other programs read the JSON and `rdjsonl` formats, so a renamed or dropped
-  field is a breaking change, and so is a changed exit status: 1 for offenses, 2 for a usage error
-  or a missing path. Diagnostics go to stderr so stdout holds only the document.
+- **Output formats** — Other programs read the JSON and `rdjsonl` formats, and the Actions runner
+  parses the `github` annotation line. A renamed or dropped field is a breaking change, and so is a
+  change to that line's syntax, property names or leading rule key. Rewording a rule's description
+  is not. A changed exit status is breaking too: 1 for offenses, 2 for a usage error or a missing
+  path. Diagnostics go to stderr so stdout holds only the document.
 
 ## security-reviewer
 

@@ -125,7 +125,8 @@ Your primary responsibilities:
   `Sanitizer#escape_hash_markers`. Any other class that prints such a value, as `ConfigReport` and
   `Installer` do, includes `Sanitizer` and does the same. `painter.rb` owns color policy
   (`NO_COLOR`, `--no-color`, tty) and `explanation.rb` owns rule text. Flag scan results printed
-  outside a formatter, and treat the JSON and `rdjsonl` fields as public.
+  outside a formatter, and treat the JSON and `rdjsonl` fields and the syntax of the `github`
+  annotation line as public.
 
 **Gem packaging & release:**
 

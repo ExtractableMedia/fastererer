@@ -311,8 +311,8 @@ Work one group at a time:
 - touches `.github/workflows/`, `.claude/`, a `CLAUDE.md`, `.rubocop.yml`, `.simplecov`, `bin/`, a
   dependency or the gemspec, which change what later runs do or what the gem ships. Show the
   proposed content first.
-- changes a public name or format: a rule key, a flag, an exit status, a configuration key or a
-  field in the JSON or `rdjsonl` output
+- changes a public name or format: a rule key, a flag, an exit status, a configuration key, a field
+  in the JSON or `rdjsonl` output, or the syntax of the `github` annotation line
 
 Record the work as a Fix run entry in Review History, then offer to commit. Commit a fix to code
 this branch added with `git commit --fixup <sha>`, naming the last commit that touched those lines

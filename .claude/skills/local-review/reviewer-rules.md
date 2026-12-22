@@ -149,10 +149,11 @@ recommendation gives them a proposal to rule on rather than a menu.
 Review the names the change set adds, renames or changes the meaning of. test-suite-architect owns
 names under `spec/`; code-best-practices-reviewer owns the rest. Check how the codebase already
 names the same concept, and list every reference a rename would change, `send` calls and locale keys
-included. A rule key, a CLI flag, a configuration key and a field in the JSON or `rdjsonl` output
-are public: users have them in `.fastererer.yml` and in scripts, so state what renaming one breaks.
-Report only proposals: 🟢 Low normally, 🟡 or higher when a misleading name invites a bug, ⚖️ when
-two names are both defensible.
+included. A rule key, a CLI flag, a configuration key, a field in the JSON or `rdjsonl` output and a
+property of the `github` annotation line are public: users have them in `.fastererer.yml` and in
+scripts, and the Actions runner parses the annotation, so state what renaming one breaks. Report
+only proposals: 🟢 Low normally, 🟡 or higher when a misleading name invites a bug, ⚖️ when two
+names are both defensible.
 
 ### What Is Not Written
 
