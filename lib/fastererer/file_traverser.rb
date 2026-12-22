@@ -25,7 +25,11 @@ module Fastererer
     end
 
     def traverse
-      @formatter.render(build_report)
+      @formatter.render(report)
+    end
+
+    def report
+      @report ||= build_report
     end
 
     def offenses_found?
