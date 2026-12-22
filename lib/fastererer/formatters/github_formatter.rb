@@ -17,12 +17,15 @@ module Fastererer
       private
 
       def annotation(finding)
-        "::warning file=#{property(finding.path)},line=#{finding.line}::#{message(finding)}"
+        "::warning file=#{property(finding.path)},line=#{finding.line}," \
+          "title=#{property(finding.rule_name)}::#{message(finding)}"
       end
 
       # sanitize has already escaped the control characters, leaving the percent itself
       def message(finding)
-        sanitize("#{finding.rule_key}: #{finding.description}").gsub('%', '%25')
+        description = finding.description.delete_suffix('.')
+
+        sanitize("#{finding.rule_key}: #{description}. #{finding.url}").gsub('%', '%25')
       end
 
       # A comma or colon would end the value, and one pass never re-encodes the percent it emits

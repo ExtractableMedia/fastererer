@@ -137,14 +137,15 @@ is the name a reader can act on — the one to add under `speedups:` in `.faster
 `-f github` emits [GitHub Actions workflow commands][workflow-commands], one `::warning` line per
 offense, which the Actions runner turns into inline annotations on the pull request without any
 other tooling (see [Inline annotations on GitHub Actions](#inline-annotations-on-github-actions)).
-The message leads with the rule key, for the same reason `rdjsonl` puts it in `code.value`:
+The display name becomes the annotation's title. The message leads with the rule key, for the same
+reason `rdjsonl` puts it in `code.value`, and ends with the documentation URL:
 
 ```text
-::warning file=app/models/post.rb,line=57::select_first_vs_detect: Array#select.first is slower than Array#detect
+::warning file=app/models/post.rb,line=57,title=Performance/SelectFirstVsDetect::select_first_vs_detect: Array#select.first is slower than Array#detect. https://github.com/fastruby/fast-ruby#enumerabledetect-vs-enumerableselectfirst-code
 ```
 
-Paths and messages are percent-encoded where the workflow command syntax requires it, so a file name
-containing a comma or colon still lands on the right line.
+Paths, titles and messages are percent-encoded where the workflow command syntax requires it, so a
+file name containing a comma or colon still lands on the right line.
 
 ## MCP server (experimental)
 

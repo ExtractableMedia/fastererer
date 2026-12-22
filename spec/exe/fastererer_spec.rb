@@ -121,10 +121,13 @@ describe 'Fastererer CLI' do
                                     'code' => include('value' => 'shuffle_first_vs_sample'))
     end
 
-    it 'emits a workflow command naming the configuration key with -f github' do
+    it 'emits a titled workflow command linking the documentation with -f github' do
       stdout, = Open3.capture3(fasterer_bin, '-f', 'github')
+      command = '::warning file=user.rb,line=1,title=Performance/ShuffleFirstVsSample::' \
+                'shuffle_first_vs_sample: Array#shuffle.first is slower than Array#sample. ' \
+                "https://github.com/fastruby/fast-ruby#arrayshufflefirst-vs-arraysample-code\n"
 
-      expect(stdout).to start_with('::warning file=user.rb,line=1::shuffle_first_vs_sample: ')
+      expect(stdout).to eq(command)
     end
 
     it 'reports an unknown format on stderr and exits non-zero', :aggregate_failures do

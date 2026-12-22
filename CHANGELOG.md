@@ -9,6 +9,12 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ## [Unreleased]
 
+### Changed
+
+- [#95]: Annotations from `-f github` now carry the speedup's display name as their title and end
+  with the documentation URL, so a reviewer can get from the pull request to the reason an idiom is
+  slower. The message still leads with the rule key.
+
 ## [2.1.0] - 2026-12-22
 
 ### Added
@@ -327,6 +333,7 @@ First stable release of `fastererer` after the fork.
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
 [#90]: https://github.com/ExtractableMedia/fastererer/pull/90
 [#94]: https://github.com/ExtractableMedia/fastererer/issues/94
+[#95]: https://github.com/ExtractableMedia/fastererer/issues/95
 [#123]: https://github.com/ExtractableMedia/fastererer/issues/123
 [#124]: https://github.com/ExtractableMedia/fastererer/issues/124
 [#125]: https://github.com/ExtractableMedia/fastererer/issues/125
