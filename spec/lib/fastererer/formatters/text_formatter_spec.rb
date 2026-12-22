@@ -58,6 +58,24 @@ describe Fastererer::Formatters::TextFormatter do
       end
     end
 
+    context 'with a control character in every scanned path' do
+      let(:findings) { [finding(path: "a\e.rb", line: 1, description: 'Slow A')] }
+      let(:unparsable) { Fastererer::ErrorData.new("bad\e.rb", 'Err', 'boom') }
+
+      before do
+        formatter.render(report(findings:, missing: "no\e.rb", unparsable: [unparsable]))
+      end
+
+      it 'escapes it in the offense line on stdout' do
+        expect(out.string).to start_with('a\\x1B.rb:1: W: ')
+      end
+
+      it 'escapes it in the diagnostics on stderr', :aggregate_failures do
+        expect(err.string).to include('no\\x1B.rb')
+        expect(err.string).to include('bad\\x1B.rb - Err - boom')
+      end
+    end
+
     context 'with unparsable files' do
       let(:unparsable) { Fastererer::ErrorData.new('bad.rb', 'Err', 'boom') }
 

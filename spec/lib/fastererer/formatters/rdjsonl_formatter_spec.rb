@@ -56,6 +56,17 @@ describe Fastererer::Formatters::RdjsonlFormatter do
       end
     end
 
+    context 'with a bidirectional control in an offense path' do
+      let(:findings) { [finding(path: "a\u202Eb.rb", line: 2, description: 'Slow')] }
+
+      before { formatter.render(report(findings: findings, inspected: 1)) }
+
+      it 'escapes it without changing the parsed path', :aggregate_failures do
+        expect(out.string).to be_ascii_only
+        expect(JSON.parse(out.string).dig('location', 'path')).to eq("a\u202Eb.rb")
+      end
+    end
+
     context 'with no offenses' do
       before { formatter.render(report(inspected: 3)) }
 

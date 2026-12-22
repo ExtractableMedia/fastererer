@@ -13,7 +13,9 @@ module Fastererer
 
       def render(report)
         output_diagnostics(report)
-        report.findings.each { |finding| out.puts JSON.generate(diagnostic(finding)) }
+        report.findings.each do |finding|
+          out.puts JSON.generate(diagnostic(finding), ascii_only: true)
+        end
       end
 
       private

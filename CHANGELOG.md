@@ -33,6 +33,10 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
   parameter, such as `{ |first,| first.to_s }`, or with a required parameter after an optional one.
   Following the advice there could silently change the result, because `&:to_s` always acts on the
   whole value.
+- [#131]: File names holding C1 control characters or bidirectional controls are now escaped in text
+  output and diagnostics, as other control characters already were. Such a name could display as a
+  different one or send control codes to the terminal. `--format json` and `--format rdjsonl` now
+  write every non-ASCII character as a `\u` escape, which parses to the same value.
 
 ## [1.1.0] - 2026-09-04
 
@@ -237,3 +241,4 @@ First stable release of `fastererer` after the fork.
 [#124]: https://github.com/ExtractableMedia/fastererer/issues/124
 [#125]: https://github.com/ExtractableMedia/fastererer/issues/125
 [#127]: https://github.com/ExtractableMedia/fastererer/pull/127
+[#131]: https://github.com/ExtractableMedia/fastererer/pull/131

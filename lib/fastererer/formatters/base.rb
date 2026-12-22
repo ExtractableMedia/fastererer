@@ -3,8 +3,8 @@
 module Fastererer
   module Formatters
     class Base
-      # The gap at \x09 keeps tabs, which are printable, out of the escaping
-      UNSAFE_CHARS = /[\x00-\x08\x0A-\x1F\x7F]/
+      # Tabs are harmless to a terminal, so they stay out of the escaping
+      UNSAFE_CHARS = /[\p{Cc}\p{Bidi_Control}&&[^\t]]/
       private_constant :UNSAFE_CHARS
 
       def initialize(out: $stdout, err: $stderr)
@@ -25,7 +25,12 @@ module Fastererer
       end
 
       def sanitize(text)
-        text.to_s.scrub.gsub(UNSAFE_CHARS) { |char| format('\\x%02X', char.ord) }
+        utf8_text = text.to_s.encode(Encoding::UTF_8, invalid: :replace, undef: :replace).scrub
+        utf8_text.gsub(UNSAFE_CHARS) { |char| escape(char.ord) }
+      end
+
+      def escape(codepoint)
+        format(codepoint > 0x7F ? '\\u%04X' : '\\x%02X', codepoint)
       end
     end
   end
