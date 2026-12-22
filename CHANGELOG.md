@@ -13,7 +13,9 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 - [#95]: Annotations from `-f github` now carry the speedup's display name as their title and end
   with the documentation URL, so a reviewer can get from the pull request to the reason an idiom is
-  slower. The message still leads with the rule key.
+  slower. Each line is now
+  `::warning file=<path>,line=<line>,title=<display name>::<rule key>: <message>. <url>`. A script
+  that matches the whole line needs updating, though the path, line and rule key have not moved.
 
 ## [2.1.0] - 2026-12-22
 
