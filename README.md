@@ -95,15 +95,18 @@ fastererer -f github    # GitHub Actions workflow commands, one per offense
 fastererer -f text      # the default
 ```
 
-Machine formats write only their payload to stdout; diagnostics (parse errors, a missing path)
-go to stderr, so `fastererer -f json > findings.json` captures clean JSON. An unrecognized
-format name is a usage error: the name is reported on stderr and fastererer exits `2` without
-scanning.
+Machine formats write only their payload to stdout; diagnostics (parse errors, a missing path) go to
+stderr, so `fastererer -f json > findings.json` captures clean JSON. An unrecognized format name is
+a usage error: the name is reported on stderr and fastererer exits `2` without scanning.
 
-`-f json` produces one document with a `summary` of run counts and a flat `offenses` array
-(each offense carries `path`, `line`, `rule`, `rule_key`, `message`, and `url`). `rule` is the
-display name; `rule_key` is the identifier to write under `speedups:` in `.fastererer.yml`, so a
-consumer can offer to silence a rule without guessing at the name:
+Color output is auto-disabled when STDOUT isn't a TTY, when `NO_COLOR` is set (see
+[no-color.org](https://no-color.org/)), or when `--no-color` is passed — so CI logs, piped output
+(`fastererer | grep`), and editor integrations get plain text without configuration.
+
+`-f json` produces one document with a `summary` of run counts and a flat `offenses` array (each
+offense carries `path`, `line`, `rule`, `rule_key`, `message`, and `url`). `rule` is the display
+name; `rule_key` is the identifier to write under `speedups:` in `.fastererer.yml`, so a consumer
+can offer to silence a rule without guessing at the name:
 
 ```json
 {
@@ -370,8 +373,8 @@ A pipeline returns the status of its last command, so run it with `set -o pipefa
 Otherwise a scan that could not run, such as one with a broken `.fastererer.yml`, passes silently.
 
 Run fastererer from the repository root and let the path default to `.`. reviewdog matches findings
-against the pull request by repository-relative path, so passing an absolute directory emits
-absolute paths that will not match — and puts the runner's directory layout in a public comment.
+against the pull request by repository-relative path. It corrects an absolute path under the current
+directory, but one outside it will not match and can expose the runner's directory layout.
 
 ### Inline annotations on GitHub Actions
 
@@ -409,10 +412,6 @@ rest with no indication in the UI. Below that ceiling this is the simplest possi
 Above it, pipe the `rdjsonl` output to reviewdog with `-reporter=github-check`, which posts every
 finding as an annotation through the Checks API, at the cost of installing reviewdog and granting it
 `checks: write`.
-
-Color output is auto-disabled when STDOUT isn't a TTY, when `NO_COLOR` is set (see
-[no-color.org](https://no-color.org/)), or when `--no-color` is passed — so CI logs, piped output
-(`fastererer | grep`), and editor integrations get plain text without configuration.
 
 ## Migrating from fasterer
 
