@@ -436,6 +436,20 @@ describe Fastererer::FileTraverser do
         expect(file_traverser.scannable_files).to contain_exactly('pkg[1]/something.rb')
       end
     end
+
+    context 'when a file is added after the first call' do
+      let(:argument) { '.' }
+
+      before do
+        create_file('user.rb')
+        file_traverser.scannable_files
+        create_file('added_later.rb')
+      end
+
+      it 'keeps the original list' do
+        expect(file_traverser.scannable_files).to contain_exactly('user.rb')
+      end
+    end
   end
 
   describe 'non-existent path' do
