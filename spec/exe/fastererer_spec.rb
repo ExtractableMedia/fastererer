@@ -110,6 +110,22 @@ describe 'Fastererer CLI' do
     end
   end
 
+  describe 'names that hold a CI log marker' do
+    before do
+      create_file('::a##[b].rb', '[].shuffle.first')
+      create_file('::c##[d].rb', '[]*/sa*()')
+    end
+
+    %w[text json rdjsonl].each do |format|
+      it "escapes it on both streams as #{format}", :aggregate_failures do
+        stdout, stderr, = Open3.capture3(fasterer_bin, '-f', format)
+        expect(stdout).to match(/:a\\(x23|u0023)#\[b\]\.rb/)
+        expect(stderr).to match(/^\\x3A:c\\x23#\[d\]\.rb - /)
+        expect(stdout + stderr).not_to match(/^::|##\[/)
+      end
+    end
+  end
+
   describe 'names and parse errors outside UTF-8' do
     # The invalid pattern makes Prism quote the bytes in its message
     before do

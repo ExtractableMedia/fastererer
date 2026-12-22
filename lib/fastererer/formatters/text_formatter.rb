@@ -29,7 +29,7 @@ module Fastererer
 
       def output_group(group)
         group.each do |finding|
-          location = Painter.paint("#{sanitize(finding.path)}:#{finding.line}", :red)
+          location = Painter.paint(sanitize("#{finding.path}:#{finding.line}"), :red)
           out.puts "#{location}: #{severity}: #{Explanation.format_line(finding)}"
         end
       end

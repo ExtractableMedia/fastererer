@@ -75,6 +75,17 @@ describe Fastererer::Formatters::JsonFormatter do
       end
     end
 
+    context 'with CI log markers in an offense path' do
+      let(:path) { '##[a]\\##vso[b]##teamcity[c].rb' }
+
+      before { formatter.render(report(findings: [finding(path:, line: 2, description: 'Slow')])) }
+
+      it 'escapes them without changing the parsed path', :aggregate_failures do
+        expect(out.string).to include('\u0023#[a]', '\u0023#vso[b]\u0023#teamcity[c].rb')
+        expect(document['offenses'].first['path']).to eq(path)
+      end
+    end
+
     context 'with no offenses' do
       before { formatter.render(report(inspected: 3)) }
 
@@ -144,6 +155,41 @@ describe Fastererer::Formatters::JsonFormatter do
 
       it 'escapes them so the path cannot display as another name' do
         expect(err.string).to eq("No such file or directory - a\\u202Ebr.exe\\u2066z\n")
+      end
+    end
+
+    context 'with CI log markers in a diagnostic' do
+      let(:unparsable) do
+        ['::a::.rb', "\t\u00A0\u3000::a.rb", "\uFEFF::a.rb", 'a##[b].rb', '###[a].rb',
+         '##vso[a].rb', '##teamcity[a].rb']
+      end
+      let(:escaped) do
+        ['\x3A:a::.rb', "\t\u00A0\u3000\\x3A:a.rb", "\uFEFF\\x3A:a.rb", 'a\x23#[b].rb',
+         '#\x23#[a].rb', '\x23#vso[a].rb', '\x23#teamcity[a].rb']
+      end
+
+      before { formatter.render(report(unparsable:)) }
+
+      it 'escapes the first character of each' do
+        expect(err.string.lines(chomp: true)).to eq(escaped)
+      end
+    end
+
+    context 'with a line break before a double colon in a diagnostic' do
+      before { formatter.render(report(unparsable: [" \n::a.rb"])) }
+
+      it 'escapes the line break, which leaves the colons mid-line' do
+        expect(err.string).to eq(" \\x0A::a.rb\n")
+      end
+    end
+
+    context 'with a diagnostic that only resembles a CI log marker' do
+      let(:unparsable) { ['Foo::Bar.rb', ':a.rb', '#[a].rb', '##a.rb', '#vso[a].rb', '##a[b].rb'] }
+
+      before { formatter.render(report(unparsable:)) }
+
+      it 'leaves it as it is' do
+        expect(err.string.lines(chomp: true)).to eq(unparsable)
       end
     end
 

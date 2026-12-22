@@ -17,6 +17,10 @@ prior to the fork. From 0.12.0 onward, this is `fastererer`, maintained by Extra
 
 ### Fixed
 
+- [#94]: File names, parse errors and configuration errors holding a CI log marker (`##[`, `##vso[`,
+  `##teamcity[` or a leading `::`) are now escaped in text output and diagnostics, because CI
+  runners give such text a meaning of its own. `--format json` and `--format rdjsonl` write the
+  first `#` of a marker as a `\u` escape, which parses to the same value.
 - [#123]: A call that breaks two rules now reports both. `array.reverse.each { |item| item.save }`
   reported only `block_vs_symbol_to_proc`, which hid `reverse_each_vs_reverse_each`, and turning
   `block_vs_symbol_to_proc` off in `.fastererer.yml` left the call reporting nothing. Any other rule
@@ -248,6 +252,7 @@ First stable release of `fastererer` after the fork.
 [#42]: https://github.com/ExtractableMedia/fastererer/pull/42
 [#77]: https://github.com/ExtractableMedia/fastererer/issues/77
 [#84]: https://github.com/ExtractableMedia/fastererer/pull/84
+[#94]: https://github.com/ExtractableMedia/fastererer/issues/94
 [#123]: https://github.com/ExtractableMedia/fastererer/issues/123
 [#124]: https://github.com/ExtractableMedia/fastererer/issues/124
 [#125]: https://github.com/ExtractableMedia/fastererer/issues/125

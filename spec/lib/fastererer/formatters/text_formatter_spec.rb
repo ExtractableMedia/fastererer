@@ -76,6 +76,30 @@ describe Fastererer::Formatters::TextFormatter do
       end
     end
 
+    context 'with an offense path that is a single colon' do
+      before { formatter.render(report(findings: [finding(path: ':', line: 1, description: 'A')])) }
+
+      it 'escapes the marker it forms with the line number separator' do
+        expect(out.string).to start_with('\x3A:1: W: ')
+      end
+    end
+
+    context 'with a CI log marker in every scanned path' do
+      let(:findings) { [finding(path: '::a.rb', line: 1, description: 'Slow A')] }
+      let(:unparsable) { Fastererer::ErrorData.new('::b.rb', 'Err', 'boom ##[c]') }
+
+      before { formatter.render(report(findings:, missing: '##[d].rb', unparsable: [unparsable])) }
+
+      it 'escapes it in the offense line on stdout' do
+        expect(out.string).to start_with('\x3A:a.rb:1: W: ')
+      end
+
+      it 'escapes it in the diagnostics on stderr', :aggregate_failures do
+        expect(err.string).to include('No such file or directory - \x23#[d].rb')
+        expect(err.string).to include('\x3A:b.rb - Err - boom \x23#[c]')
+      end
+    end
+
     context 'with unparsable files' do
       let(:unparsable) { Fastererer::ErrorData.new('bad.rb', 'Err', 'boom') }
 
