@@ -66,8 +66,7 @@ module Fastererer
       formatter.output_all_excluded(options[:path] || '.') if file_traverser.all_excluded?
       exit_with_status_for(file_traverser)
     rescue ConfigError => e
-      formatter.output_error(e)
-      exit USAGE_ERROR_STATUS
+      exit_with_usage_error(e, formatter)
     end
 
     def self.report_held_back_speedups(config, formatter)
