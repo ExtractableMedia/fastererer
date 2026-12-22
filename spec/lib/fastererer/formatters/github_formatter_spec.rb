@@ -120,7 +120,8 @@ describe Fastererer::Formatters::GithubFormatter do
       before { formatter.render(report(findings: findings, inspected: 1)) }
 
       it 'escapes it, keeping the command on a single line' do
-        expect(annotations).to contain_exactly(end_with('::slow_thing: Slow\\x0Athing. https://e.test'))
+        escaped_message = '::slow_thing: Slow\\x0Athing. https://e.test'
+        expect(annotations).to contain_exactly(end_with(escaped_message))
       end
     end
 
